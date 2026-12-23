@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>탑 당구장 · 컴터 1대1</title><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.03'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>탑 당구장 · 컴터 1대1</title><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.04'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -1171,15 +1171,6 @@ function drawDirtCloth() { const lv = Math.round(dirtLevel() * 200) / 200; if (l
    · 담배 연기가 바람 따라 휘날림, 짜장면·커피·녹차는 김이 모락모락 (다이 위에 덧그린 투명 캔버스에서 초당 30번 — 다이 그림은 그대로)
    · 수구가 소품 앞 쿠션(소품 자리 ±16cm)에 닿으면 '띠용' 소리와 함께 소품이 다이 가운데로 떠오르며 다이를 꽉 채울 만큼 커지다 사라짐(v3.76). 그 샷이 득점이면 멀티·컴터와 1대1에서 [스미마셍 쿠폰] (match_app / vs_app 이 발행)
    · 시뮬레이터·샷 분석기는 소품 없음 */
-/* v3.74 쿠폰은 같은 종류 10장까지 (서버가 아직 안 쓴 쿠폰을 사람별·종류별로 셈 → 10장이면 더 안 줌). 화면은 미리 받아 둔 개수로 '이미 10장'을 알려 줌 */
-window.CPN = (() => { const NM = { kkae: '깻잎쿠폰', hak: '핥았다 쿠폰' }, SMI = { coffee: '커피', tea: '녹차', pack: '담배곽', cig: '담배', jjajang: '짜장면', tang: '탕수육' };
-  const key = (kind, item) => kind === 'smi' ? '스미마셍 쿠폰 · ' + (SMI[item] || '') : NM[kind] || '';
-  /* 독립 게임: 서버 대신 이 기기에 저장된 쿠폰(vs_cpn_q) 중 안 쓴 것을 셈 → 새로고침해도 10장 제한 유지 */
-  const all = () => { try { const q = JSON.parse(localStorage.getItem('vs_cpn_q') || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } };
-  return { MAX: 10, key, all, set() {}, n(who, kind, item) { const k = key(kind, item); return all().filter(c => c.who === who && !c.used && key(c.kind, c.item) === k).length; },
-    use10(who, k) { const q = all(), u = q.filter(c => c.who === who && !c.used && key(c.kind, c.item) === k).slice(0, 10); if (u.length < 10) return false; u.forEach(c => { c.used = Date.now(); }); try { localStorage.setItem('vs_cpn_q', JSON.stringify(q)); return true; } catch (e) { return false; } },
-    full(who, kind, item) { return this.n(who, kind, item) >= 10; }, msg(kind, item) { return '🎟 ' + key(kind, item) + ' 10장을 이미 다 모았어요 — 더는 받을 수 없어요 (10장 = 청년회 5천원 공제)'; },
-    bump() {} }; })();
 const TBP = (() => {
   const KIND = ['coffee', 'tea', 'pack', 'cig', 'jjajang'],   /* v3.45 탕수육 뺌 (그림 코드는 남겨 둠) */ NAME = { coffee: '☕ 커피', tea: '🍵 녹차', pack: '🚬 담배곽', cig: '🚬 담배', jjajang: '🍜 짜장면', tang: '🍖 탕수육' };
   const dm = CUSH + (RAIL - CUSH) / 2, ZONE = 0.16, SLOTS = [];
@@ -1458,7 +1449,7 @@ const TBP = (() => {
   requestAnimationFrame(frame);
   /* 스미마셍 쿠폰 발행 알림 (멀티·컴터와 1대1 에서만 불림) */
   function toast(list, full) { list = list || []; full = full || []; if (!list.length && !full.length) return; const d = document.createElement('div'); d.className = 'smiToast'; d.setAttribute('role', 'status');   /* v3.74 full = 이미 10장 다 모은 소품 (발행 안 함) */
-    d.innerHTML = (list.length ? '<b>🙇 스미마셍 쿠폰 발행</b><span>' + list.map(x => x.name).join(' · ') + '</span><small>같은 소품 10장 모으면 청년회 5천원 공제</small>' : '<b>🙇 스미마셍 쿠폰</b>')
+    d.innerHTML = (list.length ? '<b>🙇 스미마셍</b><span>' + list.map(x => x.name).join(' · ') + '</span>' : '<b>🙇 스미마셍 쿠폰</b>')
       + (full.length ? '<small style="color:#ffb98a">' + full.map(x => x.name).join(' · ') + ' — 10장 다 모았어요, 더는 안 나와요</small>' : '');
     d.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-10px) scale(.9);z-index:9999;background:#2a1a10;color:#ffe9b0;border:2px solid #d9a441;border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 15px/1.35 "IBM Plex Sans KR",sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.55);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none;max-width:86vw;text-align:center';
     document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '1'; d.style.transform = 'translate(-50%,0) scale(1)'; }); setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 400); }, 3600); }
@@ -2098,7 +2089,7 @@ function hakThick(res, scored) { if (!scored || !res || !res.events) return null
 const hakScored = res => (res.mode || mode) === 'four' ? judge4(res).ok : judge(res).ok;   // 연습·시뮬레이터용 득점 판정 (멀티·컴터 1대1은 각자 판정 결과를 넘김)
 // 깻잎 이벤트 화면: 배경 그림은 gh-pages 의 bg/kkaennip-event.jpg (없으면 기본 그림) · v2.94 저절로 안 닫힘 → [닫기] 버튼(또는 폰 뒤로가기)으로만 닫힘
 const KKAE_IMG = './bg/kkaennip-event.jpg', HAK_IMG = './bg/hak-event.jpg';   /* v2.96 핥았다 화면 그림: gh-pages bg/hak-event.jpg (없으면 기본 무늬) */
-function kkaeShow(mm, foot, noWin, kind) { const hak = kind === 'hak'; return new Promise(done => { const o = document.createElement('div'); o.id = 'kkae'; if (hak) o.classList.add('hak'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', hak ? '핥았다 쿠폰 이벤트' : '깻잎쿠폰 이벤트');
+function kkaeShow(mm, foot, noWin, kind) { const hak = kind === 'hak'; return new Promise(done => { const o = document.createElement('div'); o.id = 'kkae'; if (hak) o.classList.add('hak'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', hak ? '핥았다 이벤트' : '깻잎 이벤트');
   if (hak) o.innerHTML = `<div class="kk"><div class="kkImg"><img alt="" hidden></div><div class="kkTx"><div class="kkTop">👅 핥았습니다!!! 👅</div><div class="kkMm">${mm.toFixed(2)}<small>mm</small></div>
     <p>제대로 핥으셨습니다 두께 ${mm.toFixed(2)} mm!!</p></div><div class="kkFt">${noWin ? '' : '<b class="kkWin">핥았다 쿠폰 발행 해드립니다</b><span class="kkRt">핥았다 쿠폰 10장은 청년회 모임에서 5천원 공제 효과 입니다</span>'}${foot ? '<small class="kkNote">' + foot + '</small>' : ''}<button type="button" class="kkX">닫기</button></div></div>`;   /* v2.96 핥았다 이벤트 (문구: 김피디) */
   else o.innerHTML = `<div class="kk"><div class="kkImg"><img alt="" hidden></div><div class="kkTx"><div class="kkTop">🌿 깻잎 한 장 차이 🌿</div><div class="kkMm">${mm.toFixed(2)}<small>mm</small></div>
@@ -3781,14 +3772,8 @@ function pushNow() { clearTimeout(pushT); pushT = 0; if (!P || who == null) retu
   /* v1.96: 요약이 아니라 전체 기록(진행 중 경기 배치까지)을 서버에 — 다른 기기에서도 이어서 */
   jsonp(Object.assign({ op: 'vsPut', who: i, s: JSON.stringify(Object.assign({}, P, { full: 1 })) }))
     .then(r => { if (r && r.older && typeof showBadge === 'function') showBadge('다른 기기에 더 최근 기록이 있어요 — 메인메뉴로 나갔다 다시 들어오면 그 기록으로 이어져요', 'bad', 4000); }).catch(() => {}); }
-// v2.53 위로 쿠폰: 서버 coupons 탭에 저장(아카이브에서 보임). 못 보내면 이 폰에 모아 뒀다가 다음에 다시 보냄
 window.tbGameKey = () => G ? 'V' + G.no + '_' + G.t0 : 'V0';   // v3.48 초크 자국·나무틀 소품은 경기마다 처음부터 (새 경기 = 깨끗한 다이)
-const CPN_Q = 'vs_cpn_q';
-function cpnSend() { let q = []; try { q = JSON.parse(localStorage.getItem(CPN_Q) || '[]'); } catch (e) {} if (!q.length) return;
-  q.forEach(c => jsonp(Object.assign({ op: 'cpnAdd' }, c)).then(r => { if (r && r.ok) { let q2 = []; try { q2 = JSON.parse(localStorage.getItem(CPN_Q) || '[]'); } catch (e) {} try { localStorage.setItem(CPN_Q, JSON.stringify(q2.filter(x => x.id !== c.id))); } catch (e) {} } }).catch(() => {})); }
-function cpnIssue(mm, kind, item) { if (who == null) return true; const i = ME.indexOf(who); if (window.CPN && CPN.full(i, kind || 'kkae', item)) return false; window.CPN && CPN.bump(i, kind || 'kkae', item); const c = { who: i, kind: kind || 'kkae', id: (kind === 'hak' ? 'vh' : kind === 'smi' ? 'vs' + item + '_' : 'v') + i + '_' + Date.now().toString(36), gap: mm, where: `컴터 1대1 ${G.level}단계 · ${P.matchNo}경기` }; if (item) c.item = item;
-  let q = []; try { q = JSON.parse(localStorage.getItem(CPN_Q) || '[]'); } catch (e) {} q.push(c); try { localStorage.setItem(CPN_Q, JSON.stringify(q)); } catch (e) {} cpnSend(); return true; }   // v3.74 false = 같은 종류 10장 다 모아서 안 줌
-setTimeout(cpnSend, 4000); jsonp({ op: 'cpnCnt' }).then(r => { if (r && r.ok && window.CPN) CPN.set(r.cnt); }).catch(() => {});
+try { localStorage.removeItem('vs_cpn_q'); } catch (e) {}   // 독립 게임: 쿠폰은 발행·저장하지 않음 (예전에 저장된 것도 지움)
 /* v2.91 사람 샷 기록: 컴터 샷 스타일 개선용 자료로 서버 vs_shots 탭에 한 샷씩 쌓음 (화면에는 안 쓰임). 못 보내면 이 폰에 모아 뒀다가 다음에 다시 보냄 */
 const SHOT_Q = 'vs_shot_q', r4 = v => Math.round(v * 1e4) / 1e4;
 function shotSend() { let q = []; try { q = JSON.parse(localStorage.getItem(SHOT_Q) || '[]'); } catch (e) {} if (!q.length) return;
@@ -3896,8 +3881,7 @@ body.vsCpu #cv,body.vsWait #cv,body.vsWait #panel{pointer-events:none}
 .vsBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vsMenu{background:#0d1116 url(bg/main-bg-08.jpg) center/cover no-repeat;align-items:end;padding-bottom:max(48px,env(safe-area-inset-bottom))}
 @media (min-aspect-ratio:1/1){.vsMenu{background-size:contain}}
-.vsMenu>#vsMenuGo{width:100%;max-width:360px;font-size:20px;font-weight:800;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.vsMenu>[hidden]{display:none}#vsVer{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(8,11,15,.6);color:#fff;font-size:14px;font-weight:700}.vsMenu>.box{align-self:center}
-.vsCpn{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--fg);font-size:15px}.vsCpn em{font-style:normal;font-weight:700;color:var(--brass)}.vsCpn small,.vsCpn button{grid-column:1/-1}.vsCpn small{color:#9aa6b2;font-size:12.5px}`;
+.vsMenu>#vsMenuGo{width:100%;max-width:360px;font-size:20px;font-weight:800;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.vsMenu>[hidden]{display:none}#vsVer{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(8,11,15,.6);color:#fff;font-size:14px;font-weight:700}.vsMenu>.box{align-self:center}`;
 document.head.appendChild(css);
 document.body.classList.add('vs');
 
@@ -4078,11 +4062,11 @@ window.onShotEnd = async res => { if (!G || G.winner) return; const id = runId; 
   if (bonus) setTimeout(() => showBadge(`🍵 ${G.sc.h}점 돌파 보너스 — 결명자차 +${bonus} (지금 ${G.cp.cassia}개)`, 'ok', 3200), 1200);
   const hb = res.shot && res.shot.b != null ? res.shot.b : st.b, roll = by === 'h' && ok && j.ok && (() => { try { return /우라마시|오마시/.test(classify3(res)[0] || ''); } catch (e) { return false; } })();
   talk(by === 'h' ? TALK.say('humanAfter', { ok, pts, roll, draw: hb <= -0.4 }) : TALK.say('cpuAfter', { ok, pts, kiss }), 'now');
-  const km = by === 'h' && !ok && window.kkaeGap ? kkaeGap(res) : null;   // v2.53 깻잎 한 장(0.3mm) 차이로 실패 → 이벤트 화면 + 위로 쿠폰
-  if (km != null) { const g = cpnIssue(km); await wait(900); await kkaeShow(km, g ? '' : CPN.msg('kkae'), !g); if (id !== runId) return; }
-  const hm = by === 'h' && ok && km == null && window.hakThick ? hakThick(res, true) : null;   // v2.96 득점 샷에서 2적구 두께 0.2mm 이하 → 핥았다 이벤트 + 쿠폰
-  { const tk = by === 'h' && ok && window.tbPropTaken ? tbPropTaken(res) : []; if (tk.length) { const g = tk.filter(x => cpnIssue(0, 'smi', x.kind)); window.tbSmiToast && tbSmiToast(g, tk.filter(x => !g.includes(x))); } }   // v3.43 나무틀 소품 건드리고 득점 → 스미마셍 쿠폰
-  if (hm != null) { const g = cpnIssue(hm, 'hak'); await wait(900); await kkaeShow(hm, g ? '' : CPN.msg('hak'), !g, 'hak'); if (id !== runId) return; }
+  const km = by === 'h' && !ok && window.kkaeGap ? kkaeGap(res) : null;   // v2.53 깻잎 한 장(0.3mm) 차이로 실패 → 이벤트 화면 (쿠폰 없음)
+  if (km != null) { await wait(900); await kkaeShow(km, '', true); if (id !== runId) return; }
+  const hm = by === 'h' && ok && km == null && window.hakThick ? hakThick(res, true) : null;   // v2.96 득점 샷에서 2적구 두께 0.2mm 이하 → 핥았다 이벤트 (쿠폰 없음)
+  { const tk = by === 'h' && ok && window.tbPropTaken ? tbPropTaken(res) : []; if (tk.length) window.tbSmiToast && tbSmiToast(tk); }   // v3.43 나무틀 소품 건드리고 득점 → 스미마셍 알림
+  if (hm != null) { await wait(900); await kkaeShow(hm, '', true, 'hak'); if (id !== runId) return; }
   if (G.sc[by] >= TARGET) { G.winner = by; saveG(); topUI(); await wait(1800); return finish(); }
   await wait(ok ? 1300 : 1900); if (id !== runId) return;
   if (ok) { busyFlag = false; G.chance = 1; G.ref = null; saveG();   /* 득점하면 배치가 바뀌므로 참조 없음 */ if (by === 'c') return cpuTurn(); return humanTurn(false); }
@@ -4142,15 +4126,6 @@ document.addEventListener('click', e => { if (!e.target.closest || !e.target.clo
 async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // 입장 전 안내: 룰과 알아둘 것 (이름 고른 뒤 한 번, 사람마다 지금 단계·이어하기 여부를 넣어서)
 const ruleBox = document.createElement('div'); ruleBox.className = 'vsBox vsRule'; ruleBox.hidden = true; ruleBox.setAttribute('role', 'dialog'); ruleBox.setAttribute('aria-modal', 'true'); document.body.appendChild(ruleBox);
-/* 독립 게임: 내 쿠폰 모아 보기 (이 기기에 저장된 것) · 같은 종류 10장이면 사용 처리 */
-const cpnBox = document.createElement('div'); cpnBox.className = 'vsBox'; cpnBox.hidden = true; cpnBox.setAttribute('role', 'dialog'); cpnBox.setAttribute('aria-modal', 'true'); document.body.appendChild(cpnBox);
-function showCpn(i) { const mine = CPN.all().filter(c => c.who === i), g = {}; mine.forEach(c => { const k = CPN.key(c.kind, c.item); (g[k] = g[k] || []).push(c); });
-  const day = c => { const d = new Date(parseInt(String(c.id).split('_').pop(), 36)); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()}`; }, ks = Object.keys(g);
-  cpnBox.innerHTML = `<div class="box"><h2>🎟 ${esc(ME[i])} 쿠폰</h2><p class="sub">이 기기에서 받은 쿠폰 · 같은 종류 10장 = 청년회 5천원 공제</p>
-    ${ks.length ? ks.map((k, n) => { const live = g[k].filter(c => !c.used), used = g[k].length - live.length; return `<div class="vsCpn"><b>${esc(k)}</b><em>${live.length}/10장</em>${used ? `<small>사용한 쿠폰 ${used}장</small>` : ''}${live.slice(-10).reverse().map(c => `<small>${esc(day(c))} · ${esc(c.where || '')}${c.gap ? ' · ' + (+c.gap).toFixed(2) + 'mm' : ''}</small>`).join('')}${live.length >= 10 ? `<button type="button" data-n="${n}">10장 사용하기</button>` : ''}</div>`; }).join('') : '<p>아직 받은 쿠폰이 없어요</p>'}
-    <button type="button" id="vsCpnNo">닫기</button></div>`;
-  cpnBox.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 사용 처리돼요'; return; } CPN.use10(i, ks[+b.dataset.n]); showCpn(i); });
-  $('vsCpnNo').onclick = () => { cpnBox.hidden = true; }; cpnBox.hidden = false; }
 function showRules(i) { const n = ME[i], p = DB[n], lv = p ? p.level : 1, resume = !!(p && p.cur && !p.cur.winner);
   ruleBox.innerHTML = `<div class="box">${avBody(i) ? `<img class="rAv" src="${avBody(i)}" alt="${esc(n)} 캐릭터">` : ''}<h2>📋 경기 전에 꼭 읽어주세요</h2>
     <p class="sub">${esc(n)} · 상대 🖥 컴터 ${lv}단계${resume ? ` · ${p.cur.no}번째 경기 이어서 (${p.cur.sc.h}:${p.cur.sc.c})` : ''}</p>
@@ -4164,18 +4139,16 @@ function showRules(i) { const n = ME[i], p = DB[n], lv = p ? p.level : 1, resume
       <dt>☕ 쿠폰</dt><dd>컴터가 강한 후반엔 <b>다방커피 쿠폰</b>을 드려요 (경기마다 새로): 7단계 둥굴레차 1 · 8단계 둥굴레 1+결명자 1 · 9단계 2+2 · 10단계 3+3. <b>9·10단계</b>는 내 점수가 <b>4·8·12·16점</b>이 될 때마다 결명자차 <b>1개 더</b>. 내 차례 언제든 위쪽 ☕ 칩으로 사용, <b>한 샷에 하나만</b>. 둥굴레차는 큰 궤도, 결명자차는 긴 예상 경로 — <b>기술지원만, 배점은 일반과 같아요</b>.</dd>
       <dt>📈 단계</dt><dd>이기면 컴터가 <b>한 단계 강해져요</b>(1~10단계, 위쪽 칩에 표시). 지면 같은 단계로 다시 도전. 단계는 직접 고를 수 없고, <b>10단계를 이기면</b> 그때부터 칩을 눌러 자유롭게 고를 수 있어요.</dd>
       <dt>💾 저장</dt><dd>매 샷마다 자동 저장돼요. 중간에 나가도 다음에 들어오면 <b>이어서</b> 칩니다. 경기 번호와 내 샷 고유번호도 계속 이어져요. 기록은 <b>이 기기에만</b> 저장돼요.</dd>
-      <dt>📱 기기</dt><dd>다른 폰·태블릿·PC나 다른 브라우저에서는 <b>이어지지 않아요</b>. 브라우저의 사이트 데이터(인터넷 사용 기록)를 지우면 기록과 쿠폰도 사라져요.</dd>
+      <dt>📱 기기</dt><dd>다른 폰·태블릿·PC나 다른 브라우저에서는 <b>이어지지 않아요</b>. 브라우저의 사이트 데이터(인터넷 사용 기록)를 지우면 기록도 사라져요.</dd>
       <dt>🧰 화면</dt><dd>조작은 나 혼자 치기와 같아요. 초크·다방커피·3쿠션/4구 전환은 이 모드에선 쓰지 않아요.</dd>
       <dt>🏁 끝나면</dt><dd>승자·점수·친 샷·득점률·최고 연속득점·2·3점 득점 등 요약이 나와요.</dd>
     </dl>
     <button type="button" class="go" id="vsRuleGo">${resume ? '이어서 경기장 입장' : '경기장 입장'}</button>
-    <button type="button" id="vsCpnBtn">🎟 내 쿠폰 보기</button>
     <button type="button" id="vsRuleBack">메인메뉴로</button></div>`;
   inBox.hidden = true; ruleBox.hidden = false; ruleBox.querySelector('.box').scrollTop = 0;
   /* v3.21 입장 버튼을 안내문 맨 위에도 (내용이 길어 매번 스크롤하지 않게) — 위·아래 버튼은 같은 동작 */
   const goBtns = [$('vsRuleGo'), $('vsRuleGoT')]; goBtns.forEach(b => b.onclick = async () => { if (goBtns.some(g => g.disabled)) return; goBtns.forEach(g => { g.disabled = true; g.textContent = '입장 중…'; });   /* 들어가기 직전 한 번 더: 다른 기기에서 방금 친 것까지 */
     try { mergeSrv(await jsonp({ op: 'vsGet' }, 8000)); } catch (e) {} vsBusy(); ruleBox.hidden = true; enter(i); });
-  $('vsCpnBtn').onclick = () => showCpn(i);
   $('vsRuleBack').onclick = () => { ruleBox.hidden = true; $('vsPinBox').hidden = true; $('vsMenuGo').hidden = false; inBox.hidden = false; }; }
 function enter(i) { who = ME[i]; P = pl(who); inBox.hidden = true; try { localStorage.setItem('vs_cpu_who', String(i)); } catch (e) {}
   if (P.cur && !P.cur.winner) { G = P.cur; start(true); } else { newMatch(P.level); start(false); } pushNow(); }
