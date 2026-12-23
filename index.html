@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>탑 당구장 · 컴터 1대1</title><script>window.VS_MODE=1;window.CPU_SOLO=1</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>탑 당구장 · 컴터 1대1</title><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.03'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -2453,12 +2453,17 @@ setTimeout(() => { if (!window.IS_MATCH) (() => {
        뒤로가기: 떠 있는 창부터 하나씩 닫고(tbBackClose) → 다 닫혀 있으면 '그만할까요?' */
     const GUARD = 3; let gTop = (history.state && history.state.gi) || 0;
     const guard = () => { try { history.pushState({ gi: ++gTop, g: Date.now() }, ''); } catch (e) { gTop--; } };
-    const arm = () => { let k = 0; while (gTop < GUARD && k++ < GUARD) guard(); };
+    /* 독립 게임: 메인메뉴와 경기가 같은 주소라 location.replace('./#…') 로는 화면이 안 바뀜 → 주소만 정리하고 새로 불러옴 */
+    window.tbToMenu = h => { try { history.replaceState(history.state, '', location.pathname + (h || '')); } catch (e) {} location.reload(); };
+    let leaving = false;   // 메인메뉴에서 뒤로가기 = 묻지 않고 게임 나가기
+    const leave = () => { leaving = true; history.go(-(gTop + 1)); setTimeout(() => { if (gTop > 0) history.go(-gTop); }, 400); };   // 앞 페이지가 없으면 맨 첫 칸으로 → 다음 뒤로가기에 닫힘
+    const arm = () => { leaving = false; let k = 0; while (gTop < GUARD && k++ < GUARD) guard(); };
     ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, arm, true));
-    addEventListener('popstate', e => { gTop = (e.state && e.state.gi) || 0; if (gTop < 1) guard();
-      if (!q.hidden) { q.hidden = true; return; } if (tbBackClose()) return; q.hidden = false; $('quitNo').focus(); });
+    addEventListener('popstate', e => { gTop = (e.state && e.state.gi) || 0; if (leaving) return;
+      const asked = !q.hidden, closed = !asked && tbBackClose(); if (!asked && !closed && tbVis(document.querySelector('.vsMenu'))) return leave();
+      if (gTop < 1) guard(); if (asked) { q.hidden = true; return; } if (closed) return; q.hidden = false; $('quitNo').focus(); });
     $('quitNo').onclick = () => { q.hidden = true; try { quitSnd('no'); } catch (e) {} };
-    $('quitYes').onclick = () => { q.hidden = true; const go = h => location.replace('./' + (h || '')); try { quitSnd('yes', go); } catch (e) { go(); } };
+    $('quitYes').onclick = () => { q.hidden = true; const go = window.tbToMenu; try { quitSnd('yes', go); } catch (e) { go(); } };
     guard();
     const css = document.createElement('style'); css.textContent = `
 #quitAsk{position:fixed;inset:0;z-index:260;background:rgba(8,11,15,.72);display:grid;place-items:center;padding:20px}
@@ -3891,7 +3896,7 @@ body.vsCpu #cv,body.vsWait #cv,body.vsWait #panel{pointer-events:none}
 .vsBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vsMenu{background:#0d1116 url(bg/main-bg-08.jpg) center/cover no-repeat;align-items:end;padding-bottom:max(48px,env(safe-area-inset-bottom))}
 @media (min-aspect-ratio:1/1){.vsMenu{background-size:contain}}
-.vsMenu>#vsMenuGo{width:100%;max-width:360px;font-size:20px;font-weight:800;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.vsMenu>[hidden]{display:none}.vsMenu>.box{align-self:center}
+.vsMenu>#vsMenuGo{width:100%;max-width:360px;font-size:20px;font-weight:800;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.vsMenu>[hidden]{display:none}#vsVer{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(8,11,15,.6);color:#fff;font-size:14px;font-weight:700}.vsMenu>.box{align-self:center}
 .vsCpn{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--fg);font-size:15px}.vsCpn em{font-style:normal;font-weight:700;color:var(--brass)}.vsCpn small,.vsCpn button{grid-column:1/-1}.vsCpn small{color:#9aa6b2;font-size:12.5px}`;
 document.head.appendChild(css);
 document.body.classList.add('vs');
@@ -4105,7 +4110,7 @@ function finish() { busyFlag = true; setMode2(); if (window.setRefShot) setRefSh
     <div class="vsBtns"><button type="button" id="vsHome">메인메뉴</button><button type="button" class="go" id="vsNext">${won ? '다음 경기' : '다시 도전'}</button></div></div>`;
   endBox.hidden = false; $('vsNext').focus();
   $('vsNext').onclick = () => { endBox.hidden = true; newMatch(P.level); busyFlag = false; start(false); };
-  $('vsHome').onclick = () => { location.replace('./'); }; }
+  $('vsHome').onclick = () => tbToMenu(); }
 
 // ---------- 단계 고르기 (10단계를 이긴 뒤에만) ----------
 const lvBox = document.createElement('div'); lvBox.className = 'vsBox'; lvBox.hidden = true; document.body.appendChild(lvBox);
@@ -4125,7 +4130,7 @@ ldEl.innerHTML = '<div class="lb"><span class="vsSpin"></span><b id="vsLdMsg"></
 function vsBusy(msg, sub) { if (!msg) { ldEl.hidden = true; return; } $('vsLdMsg').textContent = msg; $('vsLdSub').textContent = sub || ''; ldEl.hidden = false; }
 vsBusy();
 inBox.classList.add('vsMenu');
-inBox.innerHTML = `<button type="button" class="go" id="vsMenuGo">컴터와1대1매치</button>
+inBox.innerHTML = `<span id="vsVer">${window.SOLO_VER}</span><button type="button" class="go" id="vsMenuGo">컴터와1대1매치</button>
   <div class="box" id="vsPinBox" role="dialog" aria-modal="true" aria-label="비밀번호" hidden><form class="vsPin" id="vsPin" autocomplete="off"><p class="sub">비밀번호 4자리</p><input id="vsPinIn" type="password" inputmode="numeric" maxlength="8" aria-label="비밀번호"><button type="submit" class="go">확인</button><p class="err" id="vsPinErr" hidden>비밀번호가 맞지 않습니다.</p></form><button type="button" id="vsPinNo" data-back>닫기</button></div>`;
 /* v3.40 선수 고르기·경기장 입장 버튼 효과음: 3개 중 무작위. 소리를 기다리지 않고 화면은 바로 넘어감 (소리는 끝까지 따로 재생) */
 /* v3.41 음량: 다른 효과음(메인메뉴 소리 등 tbFitVol)과 같은 기준(가장 큰 순간 -18 LUFS)으로 맞춤 — 원본 최대 순간 크기 kick -5.8 · 승룡권 -5.5 · 장풍 -4.5 LUFS (ffmpeg ebur128 측정) */
