@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.10'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.11'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -101,6 +101,7 @@ body.split.tb #splitGrip i{width:46px;height:8px}
 #fire #shoot:not(:disabled)::before{content:"";position:absolute;inset:3px;border-radius:50%;box-shadow:0 0 16px 3px rgba(47,245,196,.75);animation:shPulse 1.5s ease-in-out infinite;pointer-events:none}
 body.vsCpu #fire #shoot::before,body.vsWait #fire #shoot::before{display:none}
 #fire #shoot.pop::after{content:"";position:absolute;inset:4px;border-radius:50%;border:3px solid var(--brass);animation:shPop .5s ease-out forwards;pointer-events:none}
+#shotFx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;display:none}
 @keyframes shPulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes shPop{from{transform:scale(1);opacity:1}to{transform:scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){#fire #shoot::before,#fire #shoot.pop::after{animation:none!important}#fire #shoot.pop::after{display:none}}
 #shotRow button{padding:4px 0;font-size:11px;line-height:1.15}
@@ -2038,7 +2039,7 @@ function drawTeaGuide() { const key = teaKey(), fresh = teaG && teaG.key === key
   ctx.restore(); }
 // 초크(boost)·다방커피(tg: v1.03~ 다방커피 샷 표시) 샷: 미스큐 0% + 공이 바닥에 붙음(glue)
 const simParams = shot => shot && (shot.boost || shot.tg) ? Object.assign({}, params, { noMiscue: true, glue: true }) : params;
-function shoot() { if (play || st.edit) return; if (window.canShoot && !window.canShoot()) return; audioInit(); try { TBP.hold(true); tbDirtShot(); } catch (e) {}
+function shoot(byBtn) { if (play || st.edit) return; if (window.canShoot && !window.canShoot()) return; audioInit(); try { TBP.hold(true); tbDirtShot(); } catch (e) {}
   before = balls.map(b => Object.assign({}, b, { q: b.q.slice() }));
   const shot = { phi: st.phi, V: cueSpeed(st.power), a: st.a, b: st.b, elev: st.elev * Math.PI / 180, stroke: st.stroke, roll: Math.random() };
   if (window.shotBoost && window.shotBoost()) shot.boost = 1;
@@ -2047,7 +2048,7 @@ function shoot() { if (play || st.edit) return; if (window.canShoot && !window.c
   maybeSkid(shot); maybeDust(shot);
   $('busy').hidden = false;
   setTimeout(() => { const t0 = performance.now(); const res = BP.simulate(simParams(shot), before, shot); res.calcMs = performance.now() - t0; res.shot = shot; res.before = before.map(b => ({ x: b.x, y: b.y })); res.mode = mode; res.settleT = settleTime(res); res.ballStop = ballStops(res); res.hopT = firstHop(res); res.aimDia = st.aimDia; res.fresh = true; res.byShoot = true; $('busy').hidden = true; if (shot.tea === 'orbit') res.orbitHit = orbitHit(res);
-    if (last) prev = last; last = res; startPlay(res); }, 20); }   // 타격 소리는 큐가 수구에 닿는 순간(stepStrike)
+    if (last) prev = last; last = res; startPlay(res); if (byBtn) SFX.start(play); }, 20); }   // 타격 소리는 큐가 수구에 닿는 순간(stepStrike)
 // 눈에 보이는 움직임이 끝나는 시점: 이후 모든 공이 최종 위치에서 2mm 이내
 function settleTime(res) { const f = res.frames, n = f.length - 1, fin = f[n];
   const nb = f[0].length / 8; for (let i = n; i >= 0; i--) for (let k = 0; k < nb; k++) if (Math.hypot(f[i][k * 8] - fin[k * 8], f[i][k * 8 + 1] - fin[k * 8 + 1]) > 0.002) return Math.min(res.duration, (i + 1) / params.recordHz);
@@ -2062,7 +2063,8 @@ function ballStops(res) { const f = res.frames, n = f.length - 1, hz = params.re
       if (dq > 3e-4 || Math.hypot(A[o] - B[o], A[o + 1] - B[o + 1]) > 1e-5) return (i + 1) / hz; }
     return 0; }); }
 function startPlay(res) { $('offmsg').hidden = true; $('bouncemsg').hidden = true; $('shotname').hidden = true; play = { res, t: 0, speed: st.rspeed, evi: 0, sk: res.shot ? { t: 0, hit: false } : null }; $('live').hidden = false; ui(); }
-$('shoot').onclick = () => { const b = $('shoot'), was = play || !$('busy').hidden; shoot(); if (!was && !$('busy').hidden) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } };
+$('shoot').onclick = () => { const b = $('shoot'), was = play || !$('busy').hidden; shoot(true); if (!was && !$('busy').hidden) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } };
+$('shoot').addEventListener('pointerdown', () => { if (!$('shoot').disabled) try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {} });   // 손가락이 닿는 순간 '톡'
 $('replay').onclick = () => { if (!last || play || (window.canShoot && !window.canShoot())) return; const keep = balls; startPlay(last); play.replay = keep; };   // v1.10 리플레이는 보기만: 끝나면 공을 보기 전 자리로 되돌리고, 점수·샷 기록은 건드리지 않음
 $('retry').onclick = () => { if (!before || play) return; balls = before.map(b => Object.assign({}, b, { q: b.q.slice() })); if (last) st.phi = last.shot.phi; buildPos(); ui(); draw(); };
 function liveInfo(res, t) { const hz = params.recordHz, i = Math.min(res.frames.length - 2, Math.max(0, Math.floor(t * hz))), f0 = res.frames[i], f1 = res.frames[i + 1];
@@ -2073,12 +2075,62 @@ function liveInfo(res, t) { const hz = params.recordHz, i = Math.min(res.frames.
   const vx = (f1[0] - f0[0]) * hz, vy = (f1[1] - f0[1]) * hz, slip = Math.hypot(vx - R * wy, vy + R * wx);
   const state = v < 0.003 ? '정지' : f0[7] > 0.5 ? '공중' : slip > 0.03 ? '미끄러짐' : '구름';
   return `수구 ${v.toFixed(2)} m/s · ${state} · 좌우회전 ${(wz / (2 * Math.PI)).toFixed(1)} 회/초`; }
+/* v1.11 샷 버튼 효과: 내가 칠 때마다 네온 폭발 · 기 모아 쏘기 · 번개 중 하나가 무작위로(같은 것이 연달아 나오지는 않음).
+   큐가 뒤로 빠지는 동안(모으기) → 큐가 수구에 닿는 순간(터지기). 화면 맨 위 투명 캔버스에 그려서 다이까지 화면 전체로 뻗음. 미스큐면 모이기만 하고 터지지 않음 */
+const SFX = (() => { const TAU = Math.PI * 2, R1 = (a, b) => a + Math.random() * (b - a), LIFE = 1.15; let cv2 = null, x, W2 = 0, H2 = 0, D2 = 1, prevKind = -1, bolts = [], boltT = 0;
+  const F = { cur: null, force: null };
+  const buzz = v => { try { if (navigator.vibrate) navigator.vibrate(v); } catch (e) {} };
+  const size = () => { D2 = Math.min(1.5, window.devicePixelRatio || 1); W2 = innerWidth; H2 = innerHeight; cv2.width = Math.round(W2 * D2); cv2.height = Math.round(H2 * D2); };
+  F.start = p => { if (!p || SK_CALM) return; if (!cv2) { cv2 = document.createElement('canvas'); cv2.id = 'shotFx'; cv2.setAttribute('aria-hidden', 'true'); document.documentElement.appendChild(cv2); x = cv2.getContext('2d'); }   // body 가 창분리 때 좁아지므로 메뉴처럼 바깥에
+    cv2.style.display = 'block'; size(); const pw = skPow(p.res), q = $('shoot').getBoundingClientRect();
+    let k = F.force != null ? F.force : Math.floor(Math.random() * 3); if (F.force == null && k === prevKind) k = (k + 1 + Math.floor(Math.random() * 2)) % 3; prevKind = k;
+    const s = F.cur = { p, k, pw, u: -1, bad: false, cx: q.left + q.width / 2, cy: q.top + q.height / 2, B: q.width * 0.47, inn: [], n: [] }; s.far = Math.hypot(Math.max(s.cx, W2 - s.cx), Math.max(s.cy, H2 - s.cy)); bolts = []; boltT = 0;
+    if (k === 1) for (let i = 0; i < 60; i++) s.inn.push({ a: R1(0, TAU), r: R1(110, 300), d: R1(0, 0.1) });
+    if (k !== 2) for (let i = 0, n = k ? 24 + 70 * pw : 36 + 110 * pw; i < n; i++) s.n.push({ a: R1(0, TAU), v: R1(0.25, 0.5 + 0.9 * pw) * s.far * 2.2, l: R1(0.4, 1.05), w: R1(1.5, 3.6), c: k ? (Math.random() < 0.5 ? '#fff' : '#8dffe0') : Math.random() < 0.25 ? '#fff' : Math.random() < 0.2 ? '#ffe27a' : '#2ff5c4' });
+    if (k === 1) buzz([8, 52, 12, 43, 16, 34, 20, 25, 24]); else if (k === 2) buzz([6, 34, 6, 34, 6, 34, 6, 34, 6, 34, 6]); else buzz(10);
+    if (st.sound && AU.ctx) try { const C = AU.ctx, T = C.currentTime + 0.005; if (k === 1) { osc(T, 120, 900, SK_BACK + SK_FWD, 0.1, 'sawtooth'); } if (k === 2) for (let i = 0; i < 6; i++) burst(T + i * 0.045, 0.02, 0.16, 'highpass', 4000, 0.8, 0); } catch (e) {} };
+  const osc = (T, f0, f1, len, g, type) => { const C = AU.ctx, o = C.createOscillator(), a = C.createGain(); o.type = type; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + len); a.gain.setValueAtTime(0.0001, T); a.gain.linearRampToValueAtTime(g, T + 0.004); a.gain.exponentialRampToValueAtTime(0.0001, T + len); o.connect(a); out(a, 0.2); o.start(T); o.stop(T + len + 0.02); };
+  F.hit = (pw, bad) => { const s = F.cur; s.u = 0; s.bad = bad; const r = Math.round;
+    if (bad) { buzz(30); return; }
+    buzz(s.k === 1 ? r(45 + 75 * pw) : s.k === 2 ? [r(20 + 25 * pw), 30, 10, 45, r(18 * pw + 6), 25, 8] : r(25 + 55 * pw));
+    try { const b = $('shoot'); b.animate([{ transform: 'scale(.82)' }, { transform: `scale(${1.05 + 0.12 * pw})`, offset: 0.3 }, { transform: 'scale(.97)', offset: 0.65 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+      if (pw > 0.4) { const a = (s.k === 1 ? 5 : 3) * pw; $('panel').animate([{ transform: 'none' }, { transform: `translate(${-a}px,${a}px)` }, { transform: `translate(${a * 0.7}px,${-a * 0.6}px)` }, { transform: 'none' }], { duration: 180 }); } } catch (e) {}
+    if (st.sound && AU.ctx) try { const T = AU.ctx.currentTime + 0.005, g = 0.25 + 0.55 * pw;
+      if (s.k === 0) { osc(T, 150, 45, 0.24, g, 'sine'); burst(T, 0.12, g * 0.3, 'highpass', 3000, 0.8, 0.2); }
+      if (s.k === 1) { osc(T, 110, 28, 0.6, g * 1.1, 'sine'); burst(T, 0.45, g * 0.45, 'lowpass', 900, 0.7, 0.3); }
+      if (s.k === 2) { for (let i = 0; i < 10; i++) burst(T + i * 0.035 + R1(0, 0.02), 0.03, g * 0.7 * (1 - i / 11), 'bandpass', R1(1500, 6000), 3, 0.2); osc(T, 95, 50, 0.45, g * 0.4, 'sawtooth'); burst(T + 0.04, 0.5, g * 0.35, 'lowpass', 500, 0.7, 0.5); } } catch (e) {} };
+  const glow = (cx, cy, r, a, c) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.35, `rgba(${c},${a * 0.6})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  const ring = (cx, cy, r, w, a) => { x.strokeStyle = `rgba(47,245,196,${a})`; x.lineWidth = w; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); };
+  const mkBolt = (x0, y0, x1, y1, j, w, fork) => { const n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0) / 34)), P = [[x0, y0]]; for (let i = 1; i < n; i++) { const f = i / n; P.push([x0 + (x1 - x0) * f + R1(-j, j), y0 + (y1 - y0) * f + R1(-j, j)]); } P.push([x1, y1]); bolts.push({ P, w });
+    if (fork) for (let i = 0; i < fork; i++) { const [bx, by] = P[Math.floor(R1(0.25, 0.8) * n)], a = Math.atan2(y1 - y0, x1 - x0) + R1(-0.9, 0.9), d = R1(60, 190); mkBolt(bx, by, bx + Math.cos(a) * d, by + Math.sin(a) * d, j * 0.7, w * 0.55, 0); } };
+  const storm = s => { bolts = []; const n = Math.round(3 + 7 * s.pw), a0 = R1(0, TAU);   // 버튼에서 화면 가장자리까지, 각 가장자리로 고루
+    for (let i = 0; i < n; i++) { const e = (i / n + R1(0, 0.08)) * (2 * H2 + 2 * W2 * 0.9), m = 12; let tx, ty; if (e < H2) { tx = -m; ty = H2 - e; } else if (e < H2 + W2) { tx = e - H2; ty = -m; } else if (e < 2 * H2 + W2) { tx = W2 + m; ty = e - H2 - W2; } else { tx = 2 * H2 + 2 * W2 - e; ty = H2 + m; }
+      const a = Math.atan2(ty - s.cy, tx - s.cx); mkBolt(s.cx + Math.cos(a) * s.B, s.cy + Math.sin(a) * s.B, tx, ty, 15, 1.6 + 1.6 * s.pw, 1 + Math.round(2 * s.pw)); }
+    aura(s, 2); };
+  const aura = (s, n) => { for (let i = 0; i < n; i++) { const a = R1(0, TAU), b = a + R1(0.5, 1.3); mkBolt(s.cx + Math.cos(a) * s.B, s.cy + Math.sin(a) * s.B, s.cx + Math.cos(b) * s.B, s.cy + Math.sin(b) * s.B, 7, 1.6, 0); } };
+  const drawBolts = a => { x.lineJoin = 'round'; for (const [m, c, k] of [[7, '70,170,255', 0.16], [3, '110,200,255', 0.4], [1, '235,250,255', 1]]) { x.strokeStyle = `rgba(${c},${a * k})`; for (const b of bolts) { x.lineWidth = b.w * m; x.beginPath(); b.P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); } } };
+  F.stop = () => { F.cur = null; if (cv2) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv2.width, cv2.height); cv2.style.display = 'none'; } };
+  F.tick = dt => { const s = F.cur; if (!s) return; if (s.u >= 0) s.u += dt; else if (play !== s.p) return F.stop(); if (s.u > LIFE || (s.bad && s.u > 0.4)) return F.stop(); F.draw(s, s.u < 0 ? Math.min(1, s.p.sk ? s.p.sk.t / (SK_BACK + SK_FWD) : 1) : 1, dt); };
+  F.draw = (s, g, dt) => { const { cx, cy, B, pw, u, k } = s; x.setTransform(D2, 0, 0, D2, 0, 0); x.clearRect(0, 0, W2, H2); x.lineCap = 'round'; x.globalCompositeOperation = 'lighter';
+    if (u < 0) {   // 모으기
+      if (k === 0) glow(cx, cy, B * (1 + 0.5 * g), g * 0.35, '47,245,196');
+      if (k === 1) { const T = SK_BACK + SK_FWD, t = g * T; for (const n of s.inn) { const f = Math.min(1, Math.max(0, (t - n.d) / (T - n.d))); if (f <= 0 || f >= 1) continue; const r = n.r * (1 - f * f), a = n.a + f * 1.6; x.strokeStyle = `rgba(141,255,224,${0.3 + 0.7 * f})`; x.lineWidth = 2.5; x.beginPath(); x.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.lineTo(cx + Math.cos(a - 0.12) * (r + 18), cy + Math.sin(a - 0.12) * (r + 18)); x.stroke(); } glow(cx, cy, B * (0.6 + 1.1 * g), g * 0.9, '47,245,196'); }
+      if (k === 2) { bolts = []; aura(s, 1 + Math.round(5 * g)); drawBolts(0.9); }
+    } else if (s.bad) { const v = u / 0.4; x.strokeStyle = `rgba(255,110,90,${1 - v})`; x.lineWidth = 5 * (1 - v); x.beginPath(); x.arc(cx, cy, B + 26 * v, 0, 7); x.stroke();
+    } else if (k === 2) { const v = u / 0.85; if (v < 1) {   // 번개: 화면 전체로 뻗고 화면이 번쩍 (큰 번쩍 한 번 + 약한 번쩍 한 번)
+        const fl = Math.max(u < 0.13 ? 1 - u / 0.13 : 0, u > 0.34 && u < 0.46 ? (1 - (u - 0.34) / 0.12) * 0.45 : 0) * (0.25 + 0.4 * pw); if (fl > 0) { x.fillStyle = `rgba(150,205,255,${fl})`; x.fillRect(0, 0, W2, H2); }
+        boltT -= dt; if (boltT <= 0) { boltT = 0.07; storm(s); } drawBolts((1 - v) * (0.75 + 0.25 * Math.random())); glow(cx, cy, B * (2 + pw), (1 - v) * 0.7, '90,190,255'); }
+    } else { const e3 = v => 1 - Math.pow(1 - v, 3); if (k === 0) { if (u < 0.22) glow(cx, cy, B * (2.4 + 3 * pw), (1 - u / 0.22) * 0.9, '47,245,196'); for (let i = 0; i < 3; i++) { const v = (u - i * 0.1) / 0.85; if (v > 0 && v < 1) ring(cx, cy, B + s.far * (0.3 + 0.75 * pw) * e3(v), (10 - 2 * i) * (1 - v), (1 - v) * 0.9); } }
+      else { const v = u / 0.65; if (v < 1) { const bw = (34 + 80 * pw) * (1 - v), top = cy * (1 - Math.min(1, 0.45 + 0.75 * pw)), gr = x.createLinearGradient(0, cy, 0, top); gr.addColorStop(0, `rgba(200,255,240,${1 - v})`); gr.addColorStop(1, `rgba(47,245,196,${pw > 0.6 ? (1 - v) * 0.35 : 0})`); x.fillStyle = gr; x.fillRect(cx - bw / 2, top, bw, cy - top); x.fillStyle = `rgba(255,255,255,${(1 - v) * 0.8})`; x.fillRect(cx - bw / 7, top, bw / 3.5, cy - top); glow(cx, cy, B * (2.4 + 3.5 * pw), 1 - v, '47,245,196'); ring(cx, cy, B + s.far * (0.3 + 0.75 * pw) * e3(v), 13 * (1 - v), 1 - v); } }
+      for (const n of s.n) { const f = u / n.l; if (f >= 1) continue; const d = B + n.v * (1 - Math.exp(-3 * u)) / 3, l = 4 + n.v * 0.045 * (1 - f), dx = Math.cos(n.a), dy = Math.sin(n.a), gy = 90 * u * u; x.globalAlpha = 1 - f; x.strokeStyle = n.c; x.lineWidth = n.w * (1 - f * 0.6); x.beginPath(); x.moveTo(cx + dx * d, cy + dy * d + gy); x.lineTo(cx + dx * (d + l), cy + dy * (d + l) + gy); x.stroke(); } x.globalAlpha = 1; }
+    x.globalCompositeOperation = 'source-over'; };
+  return F; })();
 /* v1.09 타격 장면: 큐가 뒤로 빠졌다가 튀어나와 수구를 때림 → 잠깐 멈칫 → 충격파·진동. 힘이 셀수록 크게. 물리 계산은 이미 끝난 뒤라 결과에는 영향 없음 */
 const SK_BACK = 0.2, SK_FWD = 0.07, SK_FX = 0.45, SK_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const skPow = res => Math.pow(Math.max(0, Math.min(1, (res.shot.V - 0.35) / 7.65)), 1 / 1.6);   // 화면의 힘 % 와 같은 값(0~1)
 // 돌려주는 값: 공이 굴러가도 되면 true
 function stepStrike(p, dt) { const k = p.sk, pw = skPow(p.res); k.t += dt; const tHit = SK_BACK + SK_FWD;
-  if (!k.hit && k.t >= tHit) { k.hit = true; k.t = tHit; snd(p.res.strike && p.res.strike.miscue ? 'miscue' : 'cue', p.res.shot.V); try { if (navigator.vibrate) navigator.vibrate(Math.round(12 + 48 * pw)); } catch (e) {} }
+  if (!k.hit && k.t >= tHit) { k.hit = true; k.t = tHit; snd(p.res.strike && p.res.strike.miscue ? 'miscue' : 'cue', p.res.shot.V); if (SFX.cur && SFX.cur.p === p) SFX.hit(pw, !!(p.res.strike && p.res.strike.miscue)); else try { if (navigator.vibrate) navigator.vibrate(Math.round(12 + 48 * pw)); } catch (e) {} }
   if (k.hit && k.t >= tHit + SK_FX) p.sk = null;
   return k.hit && k.t >= tHit + 0.03 + 0.08 * pw; }
 function drawStrikeCue() { const res = play.res, k = play.sk, pw = skPow(res), f = res.frames[0], at = { x: f[0], y: f[1] }, g0 = R + 0.015 + pw * 0.12, gB = g0 + 0.05 + pw * 0.16, tHit = SK_BACK + SK_FWD; let g, al = 1;
@@ -2303,7 +2355,7 @@ function showDetail(res) {
 /* ---------- loop ---------- */
 let lastT = performance.now();
 let blinkT = 0;
-function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (play) stepPlay(dt);
+function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; SFX.tick(dt); if (play) stepPlay(dt);
   else if (flightActive()) draw(); // 장외로 날아가는 공 애니메이션
   else if (window.cueNeon && window.cueNeon() && now - blinkT > 50 && !drag) { blinkT = now; draw(); } // 형광 큐 색 바뀜
   else if (teaGlow() && now - blinkT > 40 && !drag) { blinkT = now; draw(); } // 다방커피: 무지개 쿠션 흐름 (둥글레차 궤도 점도 같이 빙글빙글)
