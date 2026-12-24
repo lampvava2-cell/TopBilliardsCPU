@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.07'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.08'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -2437,7 +2437,7 @@ setTimeout(() => { if (!window.IS_MATCH) (() => {
   teaBuild(); pItems4();
   // 폰 '뒤로가기' (v1.04, 혼자 연습하기·시뮬레이터): 바로 나가지 않고 '그만할까요?' YES/NO — YES면 메인메뉴로
   { const q = document.createElement('div'); q.id = 'quitAsk'; q.hidden = true; q.setAttribute('role', 'dialog'); q.setAttribute('aria-modal', 'true'); q.setAttribute('aria-labelledby', 'quitQ');
-    q.innerHTML = '<div class="box">' + '<img class="qimg" src="icons/quit-cell.webp" alt="셀" onerror="this.remove()">' + '<p id="quitQ">그만할까요?</p><div class="btns"><button type="button" id="quitNo">NO</button><button type="button" id="quitYes">YES</button></div></div>'; document.body.appendChild(q);
+    q.innerHTML = '<div class="box">' + '<img class="qimg" src="icons/quit-face.webp" alt="얼굴에 문신을 한 만화 인물" onerror="this.remove()">' + '<p id="quitQ">그만할까요?</p><div class="btns"><button type="button" id="quitNo">NO</button><button type="button" id="quitYes">YES</button></div></div>'; document.body.appendChild(q);
 /* v1.52 뒤로가기로 이 화면에 '다시' 들어오면(메인메뉴 뒤에 남은 예전 기록) 메인메뉴로 되돌림 — 메인메뉴에서 뒤로가기 눌러도 옵션·연습 화면이 다시 뜨지 않게 */
     (() => { const bfNav = () => { try { const n = performance.getEntriesByType('navigation')[0]; return !!(n && n.type === 'back_forward'); } catch (e) { return false; } };
       if (bfNav()) location.replace('./'); addEventListener('pageshow', e => { if (e.persisted) location.replace('./'); }); })();
@@ -2461,7 +2461,7 @@ setTimeout(() => { if (!window.IS_MATCH) (() => {
 #quitAsk{position:fixed;inset:0;z-index:260;background:rgba(8,11,15,.72);display:grid;place-items:center;padding:20px}
 #quitAsk[hidden]{display:none}
 #quitAsk .box{background:#08100e;border:1px solid var(--brass);border-radius:14px;padding:12px 12px 16px;display:grid;gap:14px;max-width:320px;width:100%}
-#quitAsk .qimg{display:block;width:100%;height:min(46vh,380px);object-fit:contain;background:#f9f5ea;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#quitAsk .qimg{display:block;width:100%;height:min(46vh,380px);object-fit:cover;object-position:50% 60%;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #quitAsk .qimg.sim{width:64%;justify-self:center;max-height:none;object-fit:contain;border-radius:0;box-shadow:none;margin-top:6px}
 #quitAsk p{margin:0;font-size:18px;font-weight:700;text-align:center}
 #quitAsk .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
