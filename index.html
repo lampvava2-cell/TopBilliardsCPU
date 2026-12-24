@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>탑 당구장 · 컴터 1대1</title><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.04'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>탑 당구장 · 컴터 1대1</title><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.05'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -3762,10 +3762,12 @@ let who = null, P = null, G = null;   // 사람 이름 · 그 사람 기록 · �
 const saveG = () => { if (P) { P.cur = G; P.t = Date.now(); saveDB(); pushSoon(); } };
 // ---------- 서버에 현황 요약 올리기/받기 (멀티게임과 같은 Apps Script 주소, <script> 방식) — 입장 화면에서 세 사람 현황을 보여주려고 ----------
 const MULTI_URL = '';   // 독립 게임: 서버 없음
-function jsonp(params, ms) { if (!MULTI_URL) return Promise.reject(new Error('solo')); return new Promise((ok, no) => { const cb = '__vs' + Date.now() + Math.floor(Math.random() * 1e4), sc = document.createElement('script'); let done = false;
+/* 본 게임 서버에는 샷 기록만 보냄 (컴터 구종 학습용 자료 · 쿠폰·전적 등은 안 보냄) */
+const SHOT_URL = 'https://script.google.com/macros/s/AKfycbyrRQZmCfURNEv1Q-UX18yKZQfaDXUrxmAyKkS0nfBJgPGtPmqkaN6iFVL_yrnMyxillg/exec';
+function jsonp(params, ms, url) { url = url || MULTI_URL; if (!url) return Promise.reject(new Error('solo')); return new Promise((ok, no) => { const cb = '__vs' + Date.now() + Math.floor(Math.random() * 1e4), sc = document.createElement('script'); let done = false;
   const end = e => { if (done) return; done = true; clearTimeout(t); delete window[cb]; sc.remove(); if (e) no(e); };
   window[cb] = r => { end(); ok(r); }; sc.onerror = () => end(new Error('load')); const t = setTimeout(() => end(new Error('timeout')), ms || 12000);
-  sc.src = MULTI_URL + '?' + new URLSearchParams(Object.assign({}, params, { cb, t: Date.now() })); document.head.appendChild(sc); }); }
+  sc.src = url + '?' + new URLSearchParams(Object.assign({}, params, { cb, t: Date.now() })); document.head.appendChild(sc); }); }
 const summ = p => ({ level: p.level, free: !!p.free, matchNo: p.matchNo, shotNo: p.shotNo, wins: p.wins, losses: p.losses, nt: p.nt || 0, t: p.t || Date.now(), cur: p.cur && !p.cur.winner ? { no: p.cur.no, level: p.cur.level, sc: p.cur.sc } : null });
 let pushT = 0;
 function pushNow() { clearTimeout(pushT); pushT = 0; if (!P || who == null) return; const i = ME.indexOf(who);
@@ -3777,7 +3779,7 @@ try { localStorage.removeItem('vs_cpn_q'); } catch (e) {}   // 독립 게임: �
 /* v2.91 사람 샷 기록: 컴터 샷 스타일 개선용 자료로 서버 vs_shots 탭에 한 샷씩 쌓음 (화면에는 안 쓰임). 못 보내면 이 폰에 모아 뒀다가 다음에 다시 보냄 */
 const SHOT_Q = 'vs_shot_q', r4 = v => Math.round(v * 1e4) / 1e4;
 function shotSend() { let q = []; try { q = JSON.parse(localStorage.getItem(SHOT_Q) || '[]'); } catch (e) {} if (!q.length) return;
-  q.slice(0, 20).forEach(c => jsonp(Object.assign({ op: 'vsShot', who: c.who, d: JSON.stringify(c) })).then(r => { if (r && (r.ok || r.reason === 'bad')) { let q2 = []; try { q2 = JSON.parse(localStorage.getItem(SHOT_Q) || '[]'); } catch (e) {} try { localStorage.setItem(SHOT_Q, JSON.stringify(q2.filter(x => x.id !== c.id))); } catch (e) {} } }).catch(() => {})); }
+  q.slice(0, 20).forEach(c => jsonp({ op: 'vsShotSolo', d: JSON.stringify(c) }, 12000, SHOT_URL).then(r => { if (r && (r.ok || r.reason === 'bad')) { let q2 = []; try { q2 = JSON.parse(localStorage.getItem(SHOT_Q) || '[]'); } catch (e) {} try { localStorage.setItem(SHOT_Q, JSON.stringify(q2.filter(x => x.id !== c.id))); } catch (e) {} } }).catch(() => {})); }
 function shotLog(res, j, ok, pts, off, kiss) { try { if (who == null || !res || !res.shot) return; const i = ME.indexOf(who), s1 = res.shot;
     let name = ''; if (ok && j.ok) { try { name = (classify3(res) || [])[0] || ''; } catch (e) {} }
     let pre = 0; for (const e of res.events) { if (e.type === 'cushion' && e.i === 0) pre++; if (e.type === 'ball' && (e.i === 0 || e.j === 0)) break; }
