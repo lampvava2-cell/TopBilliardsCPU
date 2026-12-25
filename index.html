@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.19'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.20'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -3988,7 +3988,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // ---------- 저장 ----------
 let DB = {}; try { DB = JSON.parse(localStorage.getItem(VS_KEY) || '{}') || {}; } catch (e) { DB = {}; }
 const saveDB = () => { try { localStorage.setItem(VS_KEY, JSON.stringify(DB)); } catch (e) {} };
-const pl = name => (DB[name] = DB[name] || { level: 1, free: false, matchNo: 0, shotNo: 0, wins: 0, losses: 0, nt: 0, cur: null });
+const FIX_LV = 10;   // v1.20 독립판: 컴터는 늘 10단계 (이기거나 져도 그대로, 고르기 없음)
+const pl = name => (DB[name] = DB[name] || { level: FIX_LV, free: false, matchNo: 0, shotNo: 0, wins: 0, losses: 0, nt: 0, cur: null });
 let who = null, P = null, G = null;   // 사람 이름 · 그 사람 기록 · 진행 중 경기
 const saveG = () => { if (P) { P.cur = G; P.t = Date.now(); saveDB(); pushSoon(); } };
 // ---------- 서버에 현황 요약 올리기/받기 (멀티게임과 같은 Apps Script 주소, <script> 방식) — 입장 화면에서 세 사람 현황을 보여주려고 ----------
@@ -4254,7 +4255,7 @@ let busyFlag = false, cpuShooting = false, runId = 0;
 window.canShoot = () => !!G && !G.winner && !busyFlag && (G.turn === 'h' || cpuShooting);
 const setMode2 = () => { document.body.classList.toggle('vsCpu', !!G && G.turn === 'c' && !G.winner); document.body.classList.toggle('vsWait', busyFlag); };
 const pickCpuAv = () => CPU_LIST.length ? Math.floor(Math.random() * CPU_LIST.length) : null;
-function newMatch(level) { P.matchNo++; const bb = breakBalls(true);
+function newMatch() { const level = P.level = FIX_LV; P.free = false; P.matchNo++; const bb = breakBalls(true);
   G = { no: P.matchNo, level, sc: { h: 0, c: 0 }, turn: 'h', chance: 1, cue: 0, lay: [0, 1, 2].map(i => [bb[i].x, bb[i].y]), n: { h: 0, c: 0 }, ok: { h: 0, c: 0 }, run: 0, best: { h: 0, c: 0 }, big: { h: 0, c: 0 }, kiss: 0, t0: Date.now(), cpuAv: pickCpuAv(), cp: teaFor(level) };
   saveG(); }
 async function start(resume) { const id = ++runId; cheer.prep(); pTea = null; if (!G.cp) { G.cp = teaFor(G.level); saveG(); } if (G.cpuAv == null && CPU_LIST.length) { G.cpuAv = pickCpuAv(); saveG(); } applyLayout(G.lay, G.cue); topUI(); if (resume && !G.winner && Math.max(G.sc.h, G.sc.c) >= TARGET) { G.winner = G.sc.h >= TARGET ? 'h' : 'c'; saveG(); topUI(); return finish(); }   /* v1.16 마지막 득점 축하 도중에 닫았다가 들어오면 바로 경기 끝 */
@@ -4343,13 +4344,12 @@ const endBox = document.createElement('div'); endBox.className = 'vsBox'; endBox
 function finish() { busyFlag = true; setMode2(); if (window.setRefShot) setRefShot(null); const g = G, won = g.winner === 'h', lv = g.level, mins = Math.max(1, Math.round((Date.now() - g.t0) / 60000));
   /* v3.96 노템승리: 이번 경기에서 다방커피 쿠폰(결명자차·둥굴레차)을 한 번도 안 쓰고 이김 → 통산 승·패와 따로 셈 */
   const ntWin = won && !(g.teaUsed > 0); if (ntWin) P.nt = (P.nt || 0) + 1;
-  if (won) { P.wins++; if (lv >= 10) P.free = true; P.level = Math.min(10, lv + 1); } else { P.losses++; P.level = lv; }
+  if (won) { P.wins++; } else P.losses++; P.level = FIX_LV;
   P.cur = null; P.t = Date.now(); saveDB(); pushNow(); talk(won ? TALK.say('cpuAfter', { ok: false }) : TALK.say('cpuAfter', { ok: true, pts: 3 }), 'now');
   const row = (k, h, c) => `<span>${k}</span><b>${h}</b><b>${c}</b>`, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
-  const nextLv = P.level;
   endBox.innerHTML = `<div class="box"><h2>${g.no}번째 경기 끝 · 컴터 ${lv}단계</h2>
     ${(() => { const u = won ? avBody(ME.indexOf(who)) : avBody('cpu'); return u ? `<img class="rAv" src="${u}" alt="">` : ''; })()}<p class="vsWin">${won ? '🏆 ' + esc(who) + ' 승리!' : '🖥 컴터 승리'}</p>
-    <p class="sub">${won ? (lv >= 10 ? '최고 단계 정복! 이제 단계를 골라서 칠 수 있어요' : `다음 경기는 컴터 ${nextLv}단계`) : `다음 경기도 컴터 ${nextLv}단계로 다시 도전`}</p>
+    <p class="sub">${won ? '최고 단계 컴터를 이겼어요! 다음 경기도 10단계' : '다음 경기도 컴터 10단계로 다시 도전'}</p>
     <div class="vsSum"><span></span><span class="h">나</span><span class="h">컴터</span>
       ${row('점수', g.sc.h, g.sc.c)}${row('친 샷', g.n.h + '번', g.n.c + '번')}${row('득점 샷', `${g.ok.h}번 (${pct(g.ok.h, g.n.h)})`, `${g.ok.c}번 (${pct(g.ok.c, g.n.c)})`)}
       ${row('최고 연속득점', g.best.h + '점', g.best.c + '점')}${row('2·3점 득점', g.big.h + '번', g.big.c + '번')}</div>
@@ -4358,15 +4358,6 @@ function finish() { busyFlag = true; setMode2(); if (window.setRefShot) setRefSh
   endBox.hidden = false; $('vsNext').focus();
   $('vsNext').onclick = () => { endBox.hidden = true; newMatch(P.level); busyFlag = false; start(false); };
   $('vsHome').onclick = () => tbToMenu(); }
-
-// ---------- 단계 고르기 (10단계를 이긴 뒤에만) ----------
-const lvBox = document.createElement('div'); lvBox.className = 'vsBox'; lvBox.hidden = true; document.body.appendChild(lvBox);
-cLv.onclick = () => { if (!G) return; if (!P.free) { showBadge('10단계까지 이기면 단계를 고를 수 있어요', '', 1800); return; } if (play || G.turn === 'c') { showBadge('내 차례에 고를 수 있어요', '', 1400); return; }
-  lvBox.innerHTML = `<div class="box"><h2>컴터 단계 고르기</h2><p class="sub">고르면 지금 경기는 접고 그 단계로 새 경기를 시작해요</p>
-    <div class="vsLvGrid">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-l="${i + 1}" class="${i + 1 === G.level ? 'on' : ''}">${i + 1}</button>`).join('')}</div>
-    <button type="button" id="vsLvNo">닫기</button></div>`; lvBox.hidden = false;
-  lvBox.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lvBox.hidden = true; const n = +b.dataset.l; P.level = n; if (!G.n.h && !G.n.c) P.matchNo--; newMatch(n); start(false); });
-  $('vsLvNo').onclick = () => { lvBox.hidden = true; }; };
 
 // ---------- 들어오기: 이름 고르기 (김피디는 비밀번호) → 지난 경기 이어서 또는 새 경기 ----------
 const inBox = document.createElement('div'); inBox.className = 'vsBox'; inBox.setAttribute('role', 'dialog'); inBox.dataset.base = '1'; inBox.setAttribute('aria-modal', 'true'); inBox.style.fontFamily = getComputedStyle(document.body).fontFamily; document.documentElement.appendChild(inBox);   /* 창분리(넓은 화면)에서도 메뉴가 화면 전체를 덮게 body 밖에 */
@@ -4390,7 +4381,7 @@ document.addEventListener('click', e => { if (!e.target.closest || !e.target.clo
 async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // 입장 전 안내: 룰과 알아둘 것 (이름 고른 뒤 한 번, 사람마다 지금 단계·이어하기 여부를 넣어서)
 const ruleBox = document.createElement('div'); ruleBox.className = 'vsBox vsRule'; ruleBox.hidden = true; ruleBox.setAttribute('role', 'dialog'); ruleBox.setAttribute('aria-modal', 'true'); document.body.appendChild(ruleBox);
-function showRules(i) { const n = ME[i], p = DB[n], lv = p ? p.level : 1, resume = !!(p && p.cur && !p.cur.winner);
+function showRules(i) { const n = ME[i], p = DB[n], lv = FIX_LV, resume = !!(p && p.cur && !p.cur.winner);
   ruleBox.innerHTML = `<div class="box">${avBody(i) ? `<img class="rAv" src="${avBody(i)}" alt="${esc(n)} 캐릭터">` : ''}<h2>📋 경기 전에 꼭 읽어주세요</h2>
     <p class="sub">${esc(n)} · 상대 🖥 컴터 ${lv}단계${resume ? ` · ${p.cur.no}번째 경기 이어서 (${p.cur.sc.h}:${p.cur.sc.c})` : ''}</p>
     <button type="button" class="go vsGoTop" id="vsRuleGoT">${resume ? '이어서 경기장 입장' : '경기장 입장'}</button>
@@ -4400,8 +4391,8 @@ function showRules(i) { const n = ME[i], p = DB[n], lv = p ? p.level : 1, resume
       <dt>🔁 차례</dt><dd>득점하면 계속 칩니다. 나는 <b>1회차</b>를 놓치면 같은 배치로 <b>2회차</b>를 한 번 더, 2회차도 놓치면 컴터 차례. 컴터는 기회가 <b>한 번</b>뿐이에요.</dd>
       <dt>⚪🟠 수구</dt><dd>차례가 바뀔 때마다 수구가 흰 공 ↔ 주황 공으로 번갈아 바뀌어요.</dd>
       <dt>🖥 컴터</dt><dd>4~6초 생각하고, 1초 동안 조준선을 보여준 뒤 칩니다. 그동안 화면은 잠겨요. 다이 바닥에 흘러가는 멘트는 그냥 약 올리는 말이니 흔들리지 마세요 😏</dd>
-      <dt>☕ 쿠폰</dt><dd>컴터가 강한 후반엔 <b>다방커피 쿠폰</b>을 드려요 (경기마다 새로): 7단계 둥굴레차 1 · 8단계 둥굴레 1+결명자 1 · 9단계 2+2 · 10단계 3+3. <b>9·10단계</b>는 내 점수가 <b>4·8·12·16점</b>이 될 때마다 결명자차 <b>1개 더</b>. 내 차례 언제든 위쪽 ☕ 칩으로 사용, <b>한 샷에 하나만</b>. 둥굴레차는 큰 궤도, 결명자차는 긴 예상 경로 — <b>기술지원만, 배점은 일반과 같아요</b>.</dd>
-      <dt>📈 단계</dt><dd>이기면 컴터가 <b>한 단계 강해져요</b>(1~10단계, 위쪽 칩에 표시). 지면 같은 단계로 다시 도전. 단계는 직접 고를 수 없고, <b>10단계를 이기면</b> 그때부터 칩을 눌러 자유롭게 고를 수 있어요.</dd>
+      <dt>☕ 쿠폰</dt><dd>경기마다 <b>다방커피 쿠폰</b>을 새로 드려요: <b>둥굴레차 3개 · 결명자차 3개</b>. 내 점수가 <b>4·8·12·16점</b>이 될 때마다 결명자차 <b>1개 더</b>. 내 차례 언제든 위쪽 ☕ 칩으로 사용, <b>한 샷에 하나만</b>. 둥굴레차는 큰 궤도, 결명자차는 긴 예상 경로 — <b>기술지원만, 배점은 일반과 같아요</b>.</dd>
+      <dt>📈 단계</dt><dd>컴터는 늘 <b>최고 단계인 10단계</b>예요. 이기거나 져도 바뀌지 않아요.</dd>
       <dt>💾 저장</dt><dd>매 샷마다 자동 저장돼요. 중간에 나가도 다음에 들어오면 <b>이어서</b> 칩니다. 경기 번호와 내 샷 고유번호도 계속 이어져요. 기록은 <b>이 기기에만</b> 저장돼요.</dd>
       <dt>📱 기기</dt><dd>다른 폰·태블릿·PC나 다른 브라우저에서는 <b>이어지지 않아요</b>. 브라우저의 사이트 데이터(인터넷 사용 기록)를 지우면 기록도 사라져요.</dd>
       <dt>🧰 화면</dt><dd>조작은 나 혼자 치기와 같아요. 초크·다방커피·3쿠션/4구 전환은 이 모드에선 쓰지 않아요.</dd>
@@ -4415,7 +4406,7 @@ function showRules(i) { const n = ME[i], p = DB[n], lv = p ? p.level : 1, resume
     try { mergeSrv(await jsonp({ op: 'vsGet' }, 8000)); } catch (e) {} vsBusy(); ruleBox.hidden = true; enter(i); });
   $('vsRuleBack').onclick = () => { ruleBox.hidden = true; $('vsPinBox').hidden = true; $('vsMenuGo').hidden = false; inBox.hidden = false; }; }
 function enter(i) { who = ME[i]; P = pl(who); inBox.hidden = true; try { localStorage.setItem('vs_cpu_who', String(i)); } catch (e) {}
-  if (P.cur && !P.cur.winner) { G = P.cur; start(true); } else { newMatch(P.level); start(false); } pushNow(); }
+  P.level = FIX_LV; P.free = false; if (P.cur && !P.cur.winner) { G = P.cur; if (G.level !== FIX_LV) { G.level = FIX_LV; G.cp = teaFor(FIX_LV); saveG(); }   /* 예전 단계로 치던 경기는 점수 그대로 10단계로 */ start(true); } else { newMatch(P.level); start(false); } pushNow(); }
 $('vsMenuGo').onclick = () => { $('vsMenuGo').hidden = true; $('vsPinBox').hidden = false; $('vsPinErr').hidden = true; $('vsPinIn').value = ''; $('vsPinIn').focus(); };
 $('vsPinNo').onclick = () => { $('vsPinBox').hidden = true; $('vsMenuGo').hidden = false; };
 $('vsPin').addEventListener('submit', async e => { e.preventDefault(); const h = await sha256('shotchat-pin:' + $('vsPinIn').value.trim()); if (h === PIN_HASH) showRules(0); else { $('vsPinErr').hidden = false; $('vsPinIn').value = ''; $('vsPinIn').focus(); } });
