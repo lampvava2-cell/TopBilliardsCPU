@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.17'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.18'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -17,8 +17,8 @@ html{--soloH:calc(20px + env(safe-area-inset-top,0px))}html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hidden;margin:0}
 #app{position:relative;top:var(--soloH);height:calc(100% - var(--soloH));display:grid;grid-template-columns:1fr 268px}
 #view{position:relative;min-width:0;min-height:0}
-.scClip{position:absolute;z-index:5;overflow:hidden;background:#000;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .22s;box-shadow:0 0 26px rgba(47,245,196,.55)}.scClip.on{opacity:1;pointer-events:auto;cursor:pointer}
-.scClip video{position:absolute;left:50%;top:50%;object-fit:cover;display:block;pointer-events:none}
+.cheer{position:absolute;z-index:5;overflow:hidden;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .22s;box-shadow:0 0 26px rgba(47,245,196,.55)}.cheer.on{opacity:1;pointer-events:auto;cursor:pointer}
+.cheer img{position:absolute;left:50%;top:50%;object-fit:cover;display:block;pointer-events:none}.cheer.on{animation:cheerIn .42s cubic-bezier(.2,1.5,.4,1)}@keyframes cheerIn{0%{transform:scale(.55)}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.cheer.on{animation:none}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #live{position:absolute;left:max(6px,env(safe-area-inset-left,0px));bottom:6px;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
 #topbar{position:absolute;top:6px;left:max(6px,env(safe-area-inset-left,0px));right:6px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
@@ -865,7 +865,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
     q.el.textContent = `초당 프레임 ${q.ts.length}\n밀린 프레임 ${q.drops.length} (최근 10초)\n재생 중 최대 멈춤 ${Math.round(q.playMax)}ms\n다이 그리기 ${avg(q.dr)}ms · 큰 다이 복사 ${SPL ? avg(q.pt) + 'ms' : '-'}\n화면 ${innerWidth}×${innerHeight} · 배율 ${devicePixelRatio}`; }
   if (FPS_ON) { const lp = n => { requestAnimationFrame(lp); fpsTick(n); }; requestAnimationFrame(lp); }
   function watch() { raf = requestAnimationFrame(watch); if (!view || !mc) return; const sz = view.clientWidth + 'x' + view.clientHeight + '@' + (window.devicePixelRatio || 1); if (sz !== lastSz) paint(); }
-  window.splitBigRect = () => { if (!SPL || !view || !mapQ) return null; const q = mapQ, a = bigA(), k = scale * dpr * q.f / q.d, l = (L + 2 * RAIL) * k, s = (W + 2 * RAIL) * k; return { host: view, cx: q.tx / q.d, cy: q.ty / q.d, l, s, a }; };   // v1.16 큰 다이 자리 (득점 영상용)
+  window.splitBigRect = () => { if (!SPL || !view || !mapQ) return null; const q = mapQ, a = bigA(), k = scale * dpr * q.f / q.d, l = (L + 2 * RAIL) * k, s = (W + 2 * RAIL) * k; return { host: view, cx: q.tx / q.d, cy: q.ty / q.d, l, s, a }; };   // v1.16 큰 다이 자리 (득점 축하 그림용)
   window.__splPaint = soft => { if (!SPL || !mc) return; if (soft && performance.now() - lastP < 12) return; paint(); };
   function paint() { lastP = performance.now(); if (FPS_ON) { const t0 = lastP; try { paint0(); } finally { fq.pt.push(performance.now() - t0); if (fq.pt.length > 60) fq.pt.shift(); } return; } paint0(); }
   function paint0() { if (!M || !mc) return; const d = window.devicePixelRatio || 1, vw = Math.round(view.clientWidth * d), vh = Math.round(view.clientHeight * d); lastSz = view.clientWidth + 'x' + view.clientHeight + '@' + d;
@@ -4257,7 +4257,7 @@ const pickCpuAv = () => CPU_LIST.length ? Math.floor(Math.random() * CPU_LIST.le
 function newMatch(level) { P.matchNo++; const bb = breakBalls(true);
   G = { no: P.matchNo, level, sc: { h: 0, c: 0 }, turn: 'h', chance: 1, cue: 0, lay: [0, 1, 2].map(i => [bb[i].x, bb[i].y]), n: { h: 0, c: 0 }, ok: { h: 0, c: 0 }, run: 0, best: { h: 0, c: 0 }, big: { h: 0, c: 0 }, kiss: 0, t0: Date.now(), cpuAv: pickCpuAv(), cp: teaFor(level) };
   saveG(); }
-async function start(resume) { const id = ++runId; scoreClip.prep(); pTea = null; if (!G.cp) { G.cp = teaFor(G.level); saveG(); } if (G.cpuAv == null && CPU_LIST.length) { G.cpuAv = pickCpuAv(); saveG(); } applyLayout(G.lay, G.cue); topUI(); if (resume && !G.winner && Math.max(G.sc.h, G.sc.c) >= TARGET) { G.winner = G.sc.h >= TARGET ? 'h' : 'c'; saveG(); topUI(); return finish(); }   /* v1.16 마지막 득점 영상 도중에 닫았다가 들어오면 바로 경기 끝 */
+async function start(resume) { const id = ++runId; cheer.prep(); pTea = null; if (!G.cp) { G.cp = teaFor(G.level); saveG(); } if (G.cpuAv == null && CPU_LIST.length) { G.cpuAv = pickCpuAv(); saveG(); } applyLayout(G.lay, G.cue); topUI(); if (resume && !G.winner && Math.max(G.sc.h, G.sc.c) >= TARGET) { G.winner = G.sc.h >= TARGET ? 'h' : 'c'; saveG(); topUI(); return finish(); }   /* v1.16 마지막 득점 축하 도중에 닫았다가 들어오면 바로 경기 끝 */
   showBadge(resume ? `${G.no}번째 경기 이어서 · 컴터 ${G.level}단계` : `${G.no}번째 경기 · 컴터 ${G.level}단계`, '', 2000);
   await wait(900); if (id !== runId) return;
   if (G.turn === 'c') cpuTurn(); else humanTurn(true); }
@@ -4286,27 +4286,21 @@ async function cpuTurn() { const id = ++runId; busyFlag = false; if (window.setR
 const refOf = res => { const s1 = res.shot, c = res.before && res.before[0]; return s1 && c ? { a: s1.a, b: s1.b, V: s1.V, phi: s1.phi, cx: c.x, cy: c.y } : null; };
 async function endTurnTo(next) { G.lay = layoutNow(); G.turn = next; if (next === 'h') window.__tbTurnN = (window.__tbTurnN || 0) + 1;   /* v4.34 샷 버튼 시안 바꿈 */ G.chance = 1; G.ref = null; if (window.setRefShot) setRefShot(null); G.run = 0; G.cue ^= 1; saveG(); applyLayout(G.lay, G.cue); busyFlag = false;
   if (next === 'c') cpuTurn(); else humanTurn(true, true); }
-/* v1.16 득점 이벤트 영상 (독립판): 내가 득점할 때마다 clips/ 의 영상 하나를 다이 전체(나무틀까지)에 재생 · 13개를 다 볼 때까지 안 겹침 · 누르면 건너뜀
-   다음 영상은 미리 받아 둠 · 세로로 세운 다이면 영상도 다이에 맞춰 돌림 · 창분리면 큰 다이·작은 다이 둘 다 (소리는 하나만) · 재생이 안 되면 그냥 넘어감 */
-const SCORE_CLIP_ON = false;   // v1.17 득점 영상 잠시 멈춤 (true 로 바꾸면 다시 나옴, 영상은 clips/ 에 그대로)
-const scoreClip = (() => { if (!SCORE_CLIP_ON) return { prep() {}, play: () => Promise.resolve() }; const N = 13, KEY = 'tb_clipbag'; let next = null;
-  const pick = () => { let b = null; try { b = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!b || !Array.isArray(b.left)) b = { left: [], last: 0 }; b.left = b.left.filter(n => n >= 1 && n <= N);
-    if (!b.left.length) { b.left = Array.from({ length: N }, (_, i) => i + 1); if (b.left.length > 1) b.left = b.left.filter(n => n !== b.last); }
-    const n = b.left.splice(Math.floor(Math.random() * b.left.length), 1)[0]; b.last = n; return { n, b }; };
-  const prep = () => { if (next) return; const o = next = pick(); o.src = o.url = `./clips/score-${String(o.n).padStart(2, '0')}.mp4`; fetch(o.url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { o.src = o.blob = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); }).catch(() => {}); };
+/* v1.18 득점 축하 그림 (독립판): 내가 득점할 때마다 cheer/ 의 그림 하나를 다이 전체(나무틀까지)에 잠깐 보여 줌 · 바로 앞과 같은 그림은 안 나옴 · 누르면 바로 닫힘
+   cheer-N.webp = 가로 다이용, cheer-N-v.webp = 세로 다이용 (글자가 늘 바로 서게) · 창분리면 큰 다이·작은 다이 둘 다 · 그림을 못 받으면 그냥 넘어감 */
+const cheer = (() => { const N = 3, MS = 2200, im = {}; let last = 0;
+  const load = k => im[k] || (im[k] = new Promise(ok => { const g = new Image(); g.onload = () => ok(g); g.onerror = () => { delete im[k]; ok(null); }; g.src = `./cheer/cheer-${k}.webp?${window.SOLO_VER}`; }));
   const rects = () => { const p = new DOMPoint(L / 2, W / 2).matrixTransform(M), out = [{ host: cv.parentElement, cx: p.x / dpr + cv.offsetLeft, cy: p.y / dpr + cv.offsetTop, l: (L + 2 * RAIL) * scale, s: (W + 2 * RAIL) * scale, a: ORA }], b = window.splitBigRect && splitBigRect(); if (b) out.unshift(b); return out; };
-  const place = (el, r) => { const odd = r.a % 2 === 1, w = odd ? r.s : r.l, h = odd ? r.l : r.s, v = el.firstChild; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = r.cx - w / 2 + 'px'; el.style.top = r.cy - h / 2 + 'px';
-    v.style.width = r.l + 'px'; v.style.height = r.s + 'px'; v.style.transform = `translate(-50%,-50%)${odd ? ` rotate(${r.a === 3 ? -90 : 90}deg)` : ''}`; };
-  const play1 = () => { prep(); const o = next; next = null; try { localStorage.setItem(KEY, JSON.stringify(o.b)); } catch (e) {}
-    return new Promise(done => { let over = false, t = 0, raf = 0; const els = rects().map((r, i) => { const el = document.createElement('div'), v = document.createElement('video'); el.className = 'scClip'; el.setAttribute('aria-label', '득점 영상 (누르면 건너뛰기)'); v.playsInline = true; v.disablePictureInPicture = true; v.preload = 'auto'; v.muted = i > 0 || !st.sound; v.volume = 0.85; v.src = o.src; el.appendChild(v); r.host.appendChild(el); place(el, r); return el; });
-      const main = els[0].firstChild, end = () => { if (over) return; over = true; clearTimeout(t); cancelAnimationFrame(raf); els.forEach(e => e.classList.remove('on')); setTimeout(() => { els.forEach(e => { const v = e.firstChild; v.pause(); v.removeAttribute('src'); v.load(); e.remove(); }); if (o.blob) URL.revokeObjectURL(o.blob); prep(); done(); }, 230); };
-      const follow = () => { if (over) return; const rs = rects(); els.forEach((e, i) => { const r = rs[i] || rs[0]; if (e.parentElement !== r.host) return end(); place(e, r); }); if (!over) raf = requestAnimationFrame(follow); }; raf = requestAnimationFrame(follow);
-      els.forEach(e => ['pointerdown', 'mousedown', 'touchstart'].forEach(k => e.addEventListener(k, ev => { ev.stopPropagation(); if (k === 'pointerdown') end(); })));
-      main.addEventListener('playing', () => { if (over) return; els.forEach(e => e.classList.add('on')); clearTimeout(t); t = setTimeout(end, (main.duration > 0 ? main.duration : 10) * 1000 + 2500); }, { once: true });
-      main.addEventListener('ended', end); main.addEventListener('error', end); t = setTimeout(end, 4000);   // 4초 안에 시작 못 하면 넘어감
-      els.forEach(e => { const v = e.firstChild, go = () => v.play(); go().catch(er => { if (over || v !== main) return; if (er && er.name === 'NotAllowedError' && !v.muted) { v.muted = true; go().catch(end); } else end(); }); }); }); };
-  return { prep, play: () => { try { return play1().catch(() => {}); } catch (e) { return Promise.resolve(); } } }; })();
-window.scoreClip = scoreClip;
+  const key = (n, r) => n + (r.a % 2 ? '-v' : '');
+  const prep = () => { for (const r of rects()) for (let n = 1; n <= N; n++) load(key(n, r)); };
+  const place = (el, r) => { const odd = r.a % 2 === 1, w = odd ? r.s : r.l, h = odd ? r.l : r.s, g = el.firstChild; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = r.cx - w / 2 + 'px'; el.style.top = r.cy - h / 2 + 'px'; g.style.width = w + 'px'; g.style.height = h + 'px'; g.style.transform = 'translate(-50%,-50%)'; };
+  const show = async () => { let n = 1 + Math.floor(Math.random() * N); if (n === last) n = n % N + 1; last = n; const rs = rects(), gs = await Promise.race([Promise.all(rs.map(r => load(key(n, r)))), new Promise(f => setTimeout(f, 2500))]); if (!gs || gs.some(g => !g)) return;
+    await new Promise(done => { let over = false, raf = 0; const els = rs.map((r, i) => { const el = document.createElement('div'); el.className = 'cheer'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', '득점 축하 그림 (누르면 닫기)'); const g = gs[i].cloneNode(); g.alt = ''; el.appendChild(g); r.host.appendChild(el); place(el, r); return el; });
+      const end = () => { if (over) return; over = true; clearTimeout(t); cancelAnimationFrame(raf); els.forEach(e => { e.style.opacity = '0'; }); setTimeout(() => { els.forEach(e => e.remove()); done(); }, 230); }, t = setTimeout(end, MS);
+      const follow = () => { if (over) return; const q = rects(); if (q.length !== rs.length || q.some((r, i) => r.host !== rs[i].host || r.a % 2 !== rs[i].a % 2)) return end(); els.forEach((e, i) => place(e, q[i])); raf = requestAnimationFrame(follow); }; raf = requestAnimationFrame(() => { els.forEach(e => e.classList.add('on')); follow(); });
+      els.forEach(e => ['pointerdown', 'mousedown', 'touchstart'].forEach(k => e.addEventListener(k, ev => { ev.stopPropagation(); if (k === 'pointerdown') end(); }))); }); };
+  return { prep: () => { try { prep(); } catch (e) {} }, play: () => show().catch(() => {}) }; })();
+window.cheer = cheer;
 window.onShotEnd = async res => { if (!G || G.winner) return; const id = runId; busyFlag = true; setMode2();
   const j = judge(res), off = res.events.some(e => e.type === 'offtable'), tea = res.shot && res.shot.tea, ok = (j.ok || !!res.orbitHit) && !off, pts = !ok ? 0 : j.ok ? points3(res) : 1,   /* 쿠폰은 기술지원만: 배점 혜택 없음 (둥굴레 궤도 득점은 기본 1점) */ kiss = TALK.kiss(res.events) > 0, by = G.turn;
   if (tea && by === 'h' && G.cp && G.cp[tea] > 0) { G.cp[tea]--; G.teaUsed = (G.teaUsed || 0) + 1; }   // 쿠폰 사용 (성공·실패 상관없이)
@@ -4316,7 +4310,7 @@ window.onShotEnd = async res => { if (!G || G.winner) return; const id = runId; 
   /* 9·10단계 보너스: 내 점수가 4·8·12·16점을 넘어설 때마다 결명자차 1개 (3점에 두 칸 넘어도 칸마다) */
   let bonus = 0; if (by === 'h' && ok && G.level >= 9 && G.cp) { for (const m of BONUS_AT) if (sc0 < m && G.sc.h >= m && G.sc.h < TARGET) bonus++; if (bonus) { G.cp.cassia += bonus; G.bonusCp = (G.bonusCp || 0) + bonus; } }
   G.lay = layoutNow(); topUI(); saveG(); if (by === 'h') shotLog(res, j, ok, pts, off, kiss);
-  if (by === 'h' && ok) { G.chance = 1; G.ref = null; saveG(); await scoreClip.play(); if (id !== runId) return; }   // v1.16 득점 직후 이벤트 영상
+  if (by === 'h' && ok) { G.chance = 1; G.ref = null; saveG(); await cheer.play(); if (id !== runId) return; }   // v1.18 득점 직후 축하 그림
   if (bonus) setTimeout(() => showBadge(`🍵 ${G.sc.h}점 돌파 보너스 — 결명자차 +${bonus} (지금 ${G.cp.cassia}개)`, 'ok', 3200), 1200);
   const hb = res.shot && res.shot.b != null ? res.shot.b : st.b, roll = by === 'h' && ok && j.ok && (() => { try { return /우라마시|오마시/.test(classify3(res)[0] || ''); } catch (e) { return false; } })();
   talk(by === 'h' ? TALK.say('humanAfter', { ok, pts, roll, draw: hb <= -0.4 }) : TALK.say('cpuAfter', { ok, pts, kiss }), 'now');
