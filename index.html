@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.32'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.33'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -96,6 +96,7 @@ body.split.tb #splitGrip i{width:46px;height:8px}
 #thk{width:100%;height:46px;touch-action:none;border-radius:6px;background:#060c0b;border:1px solid var(--line);min-width:0}
 #angBtns button{padding:5px 0}
 /* v4.15 둥근 수구 샷 버튼 (오른쪽 아래 두 줄 높이): 수구 그림 · 파란 점 = 당점 · 바깥 테두리 = 힘 게이지. 칠 수 있을 때는 네온 심장박동 */
+body.gateOn *{pointer-events:none!important}   /* 샷 영상 3초 동안 다른 조작 잠금 */
 #fire{--sh:94px;display:grid;grid-template-columns:minmax(0,1fr) var(--sh);column-gap:8px;row-gap:5px;align-items:end}
 /* v1.14 독립판: 왼쪽 절반 = 각도·리플레이·배속, 오른쪽 절반 = 샷 버튼만 (맨 오른쪽) */
 #fire{grid-template-columns:minmax(0,1fr) minmax(0,1fr);container-type:inline-size}
@@ -136,6 +137,7 @@ select{font:inherit;background:#060c0b;color:var(--fg);border:1px solid var(--li
 .ev td{padding:3px 2px;border-bottom:1px solid var(--line)} .ev td:last-child{text-align:right}
 .note{font-size:11px;color:var(--muted);line-height:1.45;margin:0}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px} .kv b{text-align:right;font-family:var(--f-num);font-size:14px;font-weight:700}
+@media (orientation:portrait) and (min-height:600px){#fire{--sh:106px}#thick{margin-top:-12px}   /* 힘 막대 아래 빈 틈을 써서 다이 크기는 그대로 */ #angBox,#shotRow{align-self:stretch;display:grid}#angBox{grid-template-rows:auto 1fr}}
 @media (orientation:portrait){
   #app{grid-template-columns:1fr;grid-template-rows:1fr auto}
   #panel{border-left:0;border-top:1px solid var(--line);padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
@@ -2068,7 +2070,7 @@ function drawTeaGuide() { const key = teaKey(), fresh = teaG && teaG.key === key
   ctx.restore(); }
 // 초크(boost)·다방커피(tg: v1.03~ 다방커피 샷 표시) 샷: 미스큐 0% + 공이 바닥에 붙음(glue)
 const simParams = shot => shot && (shot.boost || shot.tg) ? Object.assign({}, params, { noMiscue: true, glue: true }) : params;
-function shoot(byBtn) { if (play || st.edit) return; if (window.canShoot && !window.canShoot()) return; if (byBtn) GATE.skip(); audioInit(); try { TBP.hold(true); tbDirtShot(); } catch (e) {}
+function shoot(byBtn) { if (play || st.edit) return; if (window.canShoot && !window.canShoot()) return; audioInit(); try { TBP.hold(true); tbDirtShot(); } catch (e) {}
   before = balls.map(b => Object.assign({}, b, { q: b.q.slice() }));
   const shot = { phi: st.phi, V: cueSpeed(st.power), a: st.a, b: st.b, elev: st.elev * Math.PI / 180, stroke: st.stroke, roll: Math.random() };
   if (window.shotBoost && window.shotBoost()) shot.boost = 1;
@@ -2092,7 +2094,7 @@ function ballStops(res) { const f = res.frames, n = f.length - 1, hz = params.re
       if (dq > 3e-4 || Math.hypot(A[o] - B[o], A[o + 1] - B[o + 1]) > 1e-5) return (i + 1) / hz; }
     return 0; }); }
 function startPlay(res, strike) { $('offmsg').hidden = true; $('bouncemsg').hidden = true; $('shotname').hidden = true; play = { res, t: 0, speed: st.rspeed, evi: 0, sk: strike && res.shot && FX_MODE() ? { t: 0, hit: false } : null }; $('live').hidden = false; ui(); }
-$('shoot').onclick = () => { if (play || st.edit || !$('busy').hidden || (window.canShoot && !window.canShoot())) return; SFX.arm(); shoot(true); };
+$('shoot').onclick = () => { if (play || st.edit || !$('busy').hidden || (window.canShoot && !window.canShoot())) return; const go = () => { if (play || st.edit || document.hidden || (window.canShoot && !window.canShoot())) return; SFX.arm(); shoot(true); }; try { const C = st.sound && audioInit(); if (C && C.state === 'suspended') C.resume(); } catch (e) {} GATE.shot(go); };
 $('replay').onclick = () => { if (!last || play || (window.canShoot && !window.canShoot())) return; const keep = balls; startPlay(last, true); play.replay = keep; play.human = !!last.human; };   // v1.10 리플레이는 보기만: 끝나면 공을 보기 전 자리로 되돌리고, 점수·샷 기록은 건드리지 않음
 $('retry').onclick = () => { if (!before || play) return; balls = before.map(b => Object.assign({}, b, { q: b.q.slice() })); if (last) st.phi = last.shot.phi; buildPos(); ui(); draw(); };
 function liveInfo(res, t) { const hz = params.recordHz, i = Math.min(res.frames.length - 2, Math.max(0, Math.floor(t * hz))), f0 = res.frames[i], f1 = res.frames[i + 1];
@@ -2125,48 +2127,43 @@ setTimeout(() => { if (FX_MODE()) { document.body.classList.add('fxOn'); documen
     mk('fxBtn', 'fx', '✨ 샷 효과 켜짐', '✨ 샷 효과 꺼짐', 'tb_fx'); mk('vibBtn', 'vib', IS_PHONE ? '📳 접촉 진동 켜짐' : '📳 접촉 진동 켜짐 (폰만)', IS_PHONE ? '📳 접촉 진동 꺼짐' : '📳 접촉 진동 꺼짐 (폰만)', 'tb_vib'); return; }
   }, 0);
 let lastTouch = 0; function touchBuzz() { if (!FX_MODE() || !st.vib || !IS_PHONE || window.ANA_MODE || !play || !play.human || play.speed > 1.01 && play.replay) return; const n = performance.now(); if (n - lastTouch < 45) return; lastTouch = n; buzz(15); }
-/* v1.31 샷 버튼 = 기계 패널 (독립판): 왼쪽 기계장치 + 오른쪽 둥근 버튼. 칸 전체가 샷 버튼.
-   내 차례가 오면 3초 동안 열림(점등 → 걸쇠 → 커버 회전 → 버튼 한 바퀴 → 고리·글자 네온) → 열린 채로 대기 · 열리는 중에 눌러도 바로 샷 · 컴터 차례가 되면 0.8초 동안 닫힘
-   치는 순간 네온이 꺼졌다가 힘만큼 시계방향으로 다시 차오름(게이지). 그림·소리는 gate/ (못 받으면 정지 그림이나 글자만으로도 눌러짐). '샷 효과 끔'·동작 줄이기면 움직임 없이 바로 바뀜
-   그림 좌표: 가로 640 × 세로 256 단위, 오른쪽 맞춤 (칸이 좁으면 왼쪽 기계가 잘림) */
-const GATE = (() => { const UW = 640, UH = 256, BX = 494.5, BY = 129, RR = 99.5, RD = 87, TAU = Math.PI * 2, cl = v => Math.max(0, Math.min(1, v));
-  const G = { state: 'closed' }, im = {}, vid = {}, buf = {}; let src = null, tm = 0, raf = 0, tried = false, W = 0, H = 0;
+/* v1.33 샷 버튼 = 기계 패널 (독립판): 칸 전체가 샷 버튼. 오른쪽 정사각형은 김피디가 확정한 3초 영상(shot_button_open_3s.mp4) 화면·소리 그대로, 왼쪽은 같은 그림체의 장갑판
+   누르기 전 = 영상 첫 장면(커버 닫힘) → 누르면 3초 영상 → 3초가 끝나는 순간 특수효과 3종 시작 → 큐 → 공 (3초는 늘 기다림) · 공이 다 멈추면 0.8초 동안 닫혀 처음 모습으로
+   영상 3초 동안은 조준·힘 등 다른 조작 잠금. 파일은 gate/ (영상을 아직 못 받았으면 정지 그림이 3초 동안 밝아짐). '샷 효과 끔'·동작 줄이기만 영상 없이 바로 샷
+   그림 좌표: 가로 652.4 × 세로 308 단위, 오른쪽 맞춤 (칸이 좁으면 왼쪽 장갑판만 잘림) */
+const GATE = (() => { const UW = 652.4, UH = 308, BX = 494.8, BY = 153, RR = 99.5, RD = 87, TAU = Math.PI * 2, cl = v => Math.max(0, Math.min(1, v));
+  const G = { state: 'closed' }; let fire = null, late = 0; const im = {}, vid = {}, buf = {}; let src = null, tm = 0, raf = 0, tried = false, W = 0, H = 0;
   const url = f => 'gate/' + f + '?' + (window.SOLO_VER || '');
-  for (const n of ['closed', 'on', 'off']) { const i = im[n] = new Image(); i.onload = () => { try { drawShootBtn(); } catch (e) {} }; i.src = url(n + '.webp'); }
+  for (const n of ['closed', 'on']) { const i = im[n] = new Image(); i.onload = () => { try { drawShootBtn(); } catch (e) {} }; i.src = url(n + '.webp'); }
   for (const n of ['open', 'close']) { const v = vid[n] = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); fetch(url(n + '.webm')).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { v.src = URL.createObjectURL(b); }).catch(() => {}); }
   const load = () => { if (tried || !AU.ctx) return; tried = true; for (const n of ['open', 'close']) fetch(url(n + '.mp3')).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => AU.ctx.decodeAudioData(b)).then(b => { buf[n] = b; if (vid[n] === G.v && !src) sound(n); }).catch(() => {}); };
   const hush = () => { if (src) try { const [s, g] = src, t = AU.ctx.currentTime; g.gain.setTargetAtTime(0, t, 0.02); s.stop(t + 0.12); } catch (e) {} src = null; };
   const sound = n => { hush(); if (!st.sound || document.hidden) return; load(); const C = AU.ctx, v = vid[n]; if (!C || C.state !== 'running' || !buf[n]) return; try { const s = C.createBufferSource(), g = C.createGain(); s.buffer = buf[n]; g.gain.value = n === 'open' ? 0.5 : 0.4; s.connect(g); g.connect(AU.dry); s.start(0, Math.min(v.currentTime, buf[n].duration)); src = [s, g]; } catch (e) {} };   // 영상이 간 만큼 건너뛰어 동작과 맞춤
   const end = () => { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (G.v) { G.v.pause(); G.v = null; } };
-  const settle = s => { end(); G.state = s; drawShootBtn(); };
+  const settle = s => { end(); G.state = s; if (s !== 'opening') document.body.classList.remove('gateOn'); const f = fire; if (s === 'open' && f) { fire = null; late = performance.now(); f(); } else if (s === 'closed') fire = null; drawShootBtn(); };
   const loop = () => { if (!G.v) return; drawShootBtn(); if (G.v.ended) return settle(G.state === 'opening' ? 'open' : 'closed'); raf = requestAnimationFrame(loop); };
-  const run = (n, mid, fin) => { end(); hush(); const v = vid[n]; if (!FX_MODE() || !st.fx || SK_CALM || document.hidden || v.readyState < 2) return settle(fin);
+  const run = (n, mid, fin) => { end(); hush(); const v = vid[n]; if (!FX_MODE() || !st.fx || SK_CALM || document.hidden) return settle(fin);
+    if (v.readyState < 2) { if (n !== 'open') return settle(fin); G.state = mid; const t0 = performance.now(), fade = () => { if (G.state !== mid || G.v) return; const q = (performance.now() - t0) / 3000; if (q >= 1) return settle(fin); G.fade = q * q * q; drawShootBtn(); raf = requestAnimationFrame(fade); }; tm = setTimeout(() => { if (G.state === mid) settle(fin); }, 3300); sound(n); return fade(); }
     G.state = mid; G.v = v; try { v.currentTime = 0; } catch (e) {} const p = v.play(); if (p) p.then(() => { if (G.v === v) sound(n); }, () => { if (G.v === v) settle(fin); }); tm = setTimeout(() => { if (G.v === v) settle(fin); }, (n === 'open' ? 3000 : 800) + 1500); loop(); };
-  G.skip = () => { if (G.state === 'opening') { hush(); settle('open'); } };   // 열리는 중에 누르면 바로 열린 상태로
-  G.reset = () => { hush(); settle('closed'); };
-  G.sync = () => { const cpu = document.body.classList.contains('vsCpu'), shut = G.state === 'closed' || G.state === 'closing'; if (cpu) { if (!shut) run('close', 'closing', 'closed'); } else if (shut && !play && window.canShoot && window.canShoot()) run('open', 'opening', 'open'); };
+  G.shot = f => { if (G.state === 'opening' || G.state === 'open') return; fire = f; document.body.classList.add('gateOn'); run('open', 'opening', 'open'); };   // 샷 버튼을 누름: 3초 영상 → 특수효과 → 샷 (영상 중 또 눌러도 그대로 3초)
+  G.reset = () => { fire = null; hush(); settle('closed'); };
+  G.tick = () => { if (G.state === 'open' && !play && $('busy').hidden && performance.now() - late > 400) run('close', 'closing', 'closed'); };   // 공이 다 멈추면 닫힘
   G.press = k => { if (!k) return 0; const t = k.t, eo = v => 1 - Math.pow(1 - cl(v), 4), F1 = SK_BACK, F3 = skFill(k), F2 = Math.min(F1 + SK_SPARK, F3), P = F3 + SK_PULL, H1 = skHit(k); if (k.hit || t >= H1) { const u = Math.max(0, t - H1) * 16; return Math.exp(-u) * (1 + u); }
     if (F3 <= 0) return t < P ? 0 : Math.pow(cl((t - P) / SK_FWD), 2); if (t < F1) return 0.25 * eo(t / 0.05); if (t < F2) return 0.25; if (t < F3) return 0.25 + 0.65 * eo((t - F2) / 0.05); return t < P ? (F3 > F2 ? 0.9 : 0.25) - (F3 > F2 ? 0.6 : -0.05) * eo((t - F3) / SK_PULL) : 0.3 + 0.7 * Math.pow(cl((t - P) / SK_FWD), 2); };
-  const size = () => { const e = $('shootCv'); if (!e) return; const w = e.clientWidth, h = e.clientHeight, d = Math.min(4, window.devicePixelRatio || 1); if (!w || !h) return; const k = Math.min(d, 900 / w, 420 / h), a = Math.round(w * k), b = Math.round(h * k); if (e.width !== a || e.height !== b) { e.width = a; e.height = b; } W = a; H = b; };
+  const size = () => { const e = $('shootCv'); if (!e) return; const w = e.clientWidth, h = e.clientHeight, d = Math.min(4, window.devicePixelRatio || 1); if (!w || !h) return; const k = Math.min(d, 932 / w, 440 / h), a = Math.round(w * k), b = Math.round(h * k); if (e.width !== a || e.height !== b) { e.width = a; e.height = b; } W = a; H = b; };
   G.round = () => { const r = $('shootCv').getBoundingClientRect(), u = Math.max(r.width / UW, r.height / UH); return { cx: r.right - (UW - BX) * u, cy: r.top + r.height / 2 + (BY - UH / 2) * u, r: RR * u }; };   // 화면에서 둥근 버튼(고리) 자리
   G.draw = g => { const e = $('shootCv'); if (!e || !e.isConnected) return; if (!W || e.width !== W || e.height !== H) size(); if (!W) return; const x = e.getContext('2d'), u = Math.max(W / UW, H / UH), ox = W - UW * u, oy = (H - UH * u) / 2, cx = ox + BX * u, cy = oy + BY * u;
-    const ok = q => q && (q.videoWidth ? q.readyState >= 2 : q.naturalWidth > 0), put = q => { if (ok(q)) x.drawImage(q, ox, oy, UW * u, UH * u); }, live = play && play.human && !play.replay, k = live ? play.sk : null, charge = SFX_ARMED() || (k && !k.hit);
+    const ok = q => q && (q.videoWidth ? q.readyState >= 2 : q.naturalWidth > 0), put = q => { if (ok(q)) x.drawImage(q, ox, oy, UW * u, UH * u); }, live = play && play.human && !play.replay, k = live ? play.sk : null;
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
     if (!ok(im.closed) && !ok(im.on)) { x.fillStyle = '#10161f'; x.fillRect(0, 0, W, H); x.strokeStyle = '#3df5fa'; x.lineWidth = 9 * u; x.beginPath(); x.arc(cx, cy, RR * u, 0, TAU); x.stroke(); x.fillStyle = '#e8fbff'; x.font = `700 ${96 * u}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('打', cx, cy); return; }
-    if (G.v) { put(ok(G.v) ? G.v : G.state === 'opening' ? im.closed : im.off); return; }
-    if (G.state !== 'open') return put(im.closed);
-    if (!play && !charge) return put(window.canShoot && window.canShoot() ? im.on : im.off);
-    put(im.off); if (!charge && !k) return;
-    const p = G.press(k); if (charge && g > 0) { x.save(); x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 135 * u, -Math.PI / 2, -Math.PI / 2 + Math.min(1, g) * TAU); x.closePath(); x.moveTo(cx + RD * u, cy); x.arc(cx, cy, RD * u, 0, TAU, true); x.clip('evenodd'); put(im.on); x.restore(); }   // 고리 네온 = 힘 게이지
-    const disc = q => { const f = 1 - 0.07 * p; if (!ok(q)) return; x.save(); x.beginPath(); x.arc(cx, cy, RD * u * f, 0, TAU); x.clip(); x.translate(cx, cy); x.scale(f, f); x.translate(-cx, -cy); put(q); x.restore(); };   // 눌린 만큼 안으로 들어감
-    if (p > 0.01) { x.fillStyle = '#05080f'; x.beginPath(); x.arc(cx, cy, RD * u, 0, TAU); x.fill(); } disc(im.off); if (charge) { x.globalAlpha = k ? Math.pow(cl(k.t / SK_BACK), 3) : 0; disc(im.on); x.globalAlpha = 1; }
-    if (p > 0.01) { x.fillStyle = `rgba(4,10,20,${0.22 * p})`; x.beginPath(); x.arc(cx, cy, RD * u, 0, TAU); x.fill(); } };
-  const SFX_ARMED = () => $('shoot').classList.contains('go') && !(play && play.sk && play.sk.hit) && !(play && !play.sk);
+    if (G.v) return put(ok(G.v) && !G.v.seeking ? G.v : G.state === 'opening' ? im.closed : im.on);
+    put(G.state === 'closed' || G.state === 'opening' ? im.closed : im.on); if (G.state === 'opening') { x.globalAlpha = G.fade || 0; put(im.on); x.globalAlpha = 1; } const p = G.state === 'open' ? G.press(k) : 0; if (p < 0.01) return;
+    const f = 1 - 0.07 * p; x.fillStyle = '#05080f'; x.beginPath(); x.arc(cx, cy, RD * u, 0, TAU); x.fill(); x.save(); x.beginPath(); x.arc(cx, cy, RD * u * f, 0, TAU); x.clip(); x.translate(cx, cy); x.scale(f, f); x.translate(-cx, -cy); put(im.on); x.restore();   // 샷 순간 눌린 만큼 안으로
+    x.fillStyle = `rgba(4,10,20,${0.22 * p})`; x.beginPath(); x.arc(cx, cy, RD * u, 0, TAU); x.fill(); };
   addEventListener('resize', () => { size(); G.draw(); }); if (window.ResizeObserver) new ResizeObserver(() => { size(); drawShootBtn(); }).observe($('shootCv'));
-  new MutationObserver(() => G.sync()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.v) { hush(); settle(G.state === 'opening' ? 'open' : 'closed'); } });
   return G; })();
-window.__gateSync = GATE.sync; window.__gateReset = GATE.reset;
+window.__gateReset = GATE.reset;
 function drawShootBtn(g) { if (g == null) g = window.__sfxGauge ? window.__sfxGauge() : st.power; GATE.draw(g); }
 const SFX = (() => { const TAU = Math.PI * 2, R1 = (a, b) => a + Math.random() * (b - a), BOOM = 0.9, KC = [['#ffcf4a', '#39ff88', '255,207,74'], ['#ff4fd8', '#b06bff', '255,79,216'], ['#4fc3ff', '#e8fbff', '79,195,255']];
   let cv2 = null, x, W2 = 0, H2 = 0, D2 = 1, prevK = -1, armed = false; const F = { cur: null };
@@ -2182,9 +2179,9 @@ const SFX = (() => { const TAU = Math.PI * 2, R1 = (a, b) => a + Math.random() *
   F.disarm = () => { armed = false; $('shoot').classList.remove('go'); };
   F.start = p => { armed = false; if (!p || !p.sk || !on()) { F.disarm(); return; } if (!cv2) { cv2 = document.createElement('canvas'); cv2.id = 'shotFx'; cv2.setAttribute('aria-hidden', 'true'); document.documentElement.appendChild(cv2); x = cv2.getContext('2d'); }
     cv2.style.display = 'block'; size(); const gp = skPow(p.res), mm = tierM(gp), pw = gp >= STD_P ? gp : STD_P; MM = mm; q = GATE.round(); let k = Math.floor(Math.random() * 3); if (k === prevK) k = (k + 1 + Math.floor(Math.random() * 2)) % 3; prevK = k;
-    const bad0 = !!(p.res.strike && p.res.strike.miscue); p.sk.f = SK_BACK + SK_SPARK + (bad0 ? 0 : BOOM); const s = F.cur = { p, k, pw, gp, mm, u: -1, bad: false, bad0, reached: false, cx: q.cx, cy: q.cy, sc: q.r / 128, sparks: [], n: [], bolts: [], boltT: 0 }; s.far = Math.hypot(Math.max(s.cx, W2 - s.cx), Math.max(s.cy, H2 - s.cy)); s.BR = 128 * s.sc;
+    const bad0 = !!(p.res.strike && p.res.strike.miscue); p.sk.f = SK_BACK + SK_SPARK + (bad0 ? 0 : BOOM); p.sk.t = SK_BACK;   /* v1.33 게이지 단계는 3초 영상이 대신함: 영상이 끝나는 순간 스파크부터 */ const s = F.cur = { p, k, pw, gp, mm, u: -1, bad: false, bad0, reached: false, cx: q.cx, cy: q.cy, sc: q.r / 128, sparks: [], n: [], bolts: [], boltT: 0 }; s.far = Math.hypot(Math.max(s.cx, W2 - s.cx), Math.max(s.cy, H2 - s.cy)); s.BR = 128 * s.sc;
     if (k !== 2) for (let i = 0, n = (40 + 110 * pw) * mm; i < n; i++) s.n.push({ a: R1(0, TAU), v: R1(0.25, 0.5 + 0.9 * pw) * s.far * 2.2, l: R1(0.45, 1) * BOOM, w: R1(1.5, 3.6), c: Math.random() < 0.25 ? '#fff' : Math.random() < 0.55 ? KC[k][0] : KC[k][1] });
-    if (st.sound && AU.ctx) try { charge(AU.ctx.currentTime + 0.005, gp, (0.6 + 0.4 * pw) * mm); } catch (e) {} };   // 게이지 차오르는 소리 (게이지 소리만)
+    };   // 게이지 차오르는 소리 (게이지 소리만)
   const osc = (T, f0, f1, len, g, type) => { const C = AU.ctx, o = C.createOscillator(), a = C.createGain(); o.type = type; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + len); a.gain.setValueAtTime(0.0001, T); a.gain.linearRampToValueAtTime(g, T + 0.006); a.gain.exponentialRampToValueAtTime(0.0001, T + len); o.connect(a); out(a, 0.2); o.start(T); o.stop(T + len + 0.02); };
   /* v4.19 게이지 차오름 소리: 게이지와 같은 곡선(t^3.2)으로 음높이가 올라가는 충전음 + 점점 밝아지는 바람 소리, 끝으로 갈수록 커짐 → 끝에서 뚝 끊기고 예비 스파크 '지직'으로 이어짐 */
   /* v4.29 소리 크기 맞춤: 녹음마다 가장 큰 0.1초 구간의 크기(RMS)를 재서 같은 기준(-18dB)으로 맞춘 뒤, 게임 기존 소리에 맞춘 비율(LV)로 재생
@@ -2482,7 +2479,7 @@ function showDetail(res) {
 /* ---------- loop ---------- */
 let lastT = performance.now();
 let blinkT = 0;
-function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; SFX.tick(dt); if (play) stepPlay(dt);
+function frame(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; SFX.tick(dt); GATE.tick(); if (play) stepPlay(dt);
   else if (flightActive()) draw(); // 장외로 날아가는 공 애니메이션
   else if (window.cueNeon && window.cueNeon() && now - blinkT > 50 && !drag) { blinkT = now; draw(); } // 형광 큐 색 바뀜
   else if (teaGlow() && now - blinkT > 40 && !drag) { blinkT = now; draw(); } // 다방커피: 무지개 쿠션 흐름 (둥글레차 궤도 점도 같이 빙글빙글)
@@ -4327,7 +4324,7 @@ function think(m) { return new Promise((ok, no) => {
 // ---------- 경기 진행 ----------
 let busyFlag = false, cpuShooting = false, runId = 0;
 window.canShoot = () => !!G && !G.winner && !busyFlag && (G.turn === 'h' || cpuShooting);
-const setMode2 = () => { document.body.classList.toggle('vsCpu', !!G && G.turn === 'c' && !G.winner); document.body.classList.toggle('vsWait', busyFlag); if (window.__gateSync) __gateSync(); };
+const setMode2 = () => { document.body.classList.toggle('vsCpu', !!G && G.turn === 'c' && !G.winner); document.body.classList.toggle('vsWait', busyFlag); };
 const pickCpuAv = () => CPU_LIST.length ? Math.floor(Math.random() * CPU_LIST.length) : null;
 function newMatch() { const level = P.level = FIX_LV; P.free = false; P.matchNo++; const bb = breakBalls(true);
   G = { no: P.matchNo, level, sc: { h: 0, c: 0 }, turn: 'h', chance: 1, cue: 0, lay: [0, 1, 2].map(i => [bb[i].x, bb[i].y]), n: { h: 0, c: 0 }, ok: { h: 0, c: 0 }, run: 0, best: { h: 0, c: 0 }, big: { h: 0, c: 0 }, kiss: 0, t0: Date.now(), cpuAv: pickCpuAv(), cp: teaFor(level) };
