@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.37'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.38'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -2135,15 +2135,15 @@ setTimeout(() => { if (FX_MODE()) { document.body.classList.add('fxOn'); documen
   }, 0);
 let lastTouch = 0; function touchBuzz() { if (!FX_MODE() || !st.vib || !IS_PHONE || window.ANA_MODE || !play || !play.human || play.speed > 1.01 && play.replay) return; const n = performance.now(); if (n - lastTouch < 45) return; lastTouch = n; buzz(15); }
 /* v1.33 샷 버튼 = 기계 패널 (독립판): 칸 전체가 샷 버튼. 오른쪽 정사각형은 김피디가 확정한 3초 영상(shot_button_open_3s.mp4) 화면·소리 그대로, 왼쪽은 같은 그림체의 장갑판
-   누르기 전 = 영상 첫 장면(커버 닫힘) → 누르면 3초 영상 → 3초가 끝나는 순간 특수효과 3종 시작 → 큐 → 공 (3초는 늘 기다림) · 공이 다 멈추면 0.8초 동안 닫혀 처음 모습으로
+   누르기 전 = 영상 첫 장면(커버 닫힘) → 누르면 3초 영상 → 3초가 끝나는 순간 특수효과 3종 시작 → 큐 → 공 (3초는 늘 기다림) · 공이 다 멈추면 닫힘 영상(close 밀리초)으로 닫혀 처음 모습으로
    영상 3초 동안은 조준·힘 등 다른 조작 잠금. 파일은 gate/ (영상을 아직 못 받았으면 정지 그림이 3초 동안 밝아짐). '샷 효과 끔'·동작 줄이기만 영상 없이 바로 샷
    그림은 오른쪽 맞춤 (칸이 좁으면 왼쪽만 잘림)
    v1.35 기믹 여러 개: DS 에 한 줄씩 (dir 파일 폴더 · UW×UH 그림 크기 · BX,BY 둥근 버튼 중심 · RR 고리 · RD 눌리는 판 · glow 빨간 부분 숨쉬기 그림 있음 · c 번쩍 테두리 색 · vo/vc 열림·닫힘 음량: 게임 최종 출력으로 재서 셋을 맞춤, CLAUDE.md 점검표)
    내 차례가 새로 올 때마다 다음 번호로 차례대로(순환), 그 차례가 끝날 때까지(득점해서 계속 쳐도, 껐다 켜도) 같은 기믹 */
 const GATE = (() => { const DS = [
-    { dir: 'gate/', UW: 652.4, UH: 308, BX: 494.8, BY: 153, RR: 99.5, RD: 87, vo: 0.64, vc: 0.56, c: '61,245,250' },   // ① 반구 커버 (청록)
-    { dir: 'gate/2/', UW: 627.3, UH: 285.5, BX: 476, BY: 142.5, RR: 104.5, RD: 84, vo: 0.415, vc: 0.38, glow: true, c: '150,255,60' },   // ② 삼분할 해치 (연두)
-    { dir: 'gate/3/', UW: 1154, UH: 628, BX: 837, BY: 314, RR: 156, RD: 160, vo: 0.465, vc: 0.35, fit: true, close: 1500, c: '214,96,255' }];   // ③ 회전 이송 · 깊은 원통 (보라) — fit: 대기 때 원판이 왼쪽에 있어 좁은 칸에서도 가로를 자르지 않음
+    { dir: 'gate/', UW: 652.4, UH: 308, BX: 494.8, BY: 153, RR: 99.5, RD: 87, vo: 0.64, vc: 0.56, close: 1000, c: '61,245,250' },   // ① 반구 커버 (청록)
+    { dir: 'gate/2/', UW: 627.3, UH: 285.5, BX: 476, BY: 142.5, RR: 104.5, RD: 84, vo: 0.415, vc: 0.38, close: 1000, glow: true, c: '150,255,60' },   // ② 삼분할 해치 (연두)
+    { dir: 'gate/3/', UW: 1154, UH: 628, BX: 837, BY: 314, RR: 156, RD: 160, vo: 0.465, vc: 0.35, fit: true, close: 1550, c: '214,96,255' }];   // ③ 회전 이송 · 깊은 원통 (보라) — fit: 대기 때 원판이 왼쪽에 있어 좁은 칸에서도 가로를 자르지 않음
   let D = DS[0]; const TAU = Math.PI * 2, cl = v => Math.max(0, Math.min(1, v));
   const G = { state: 'closed' }; let fire = null, late = 0, bt = 0, bd = 0, gk = 0, gt = 0; let src = null, tm = 0, raf = 0, tried = false, W = 0, H = 0;
   const url = (d, f) => d.dir + f + '?' + (window.SOLO_VER || '');
@@ -2163,7 +2163,7 @@ const GATE = (() => { const DS = [
   const loop = () => { if (!G.v) return; drawShootBtn(); if (G.v.ended) return settle(G.state === 'opening' ? 'open' : 'closed'); raf = requestAnimationFrame(loop); };
   const run = (n, mid, fin) => { end(); hush(); const v = D.vid[n]; if (!FX_MODE() || !st.fx || SK_CALM || document.hidden) return settle(fin);
     if (v.readyState < 2) { if (n !== 'open') return settle(fin); G.state = mid; const t0 = performance.now(), fade = () => { if (G.state !== mid || G.v) return; const q = (performance.now() - t0) / 3000; if (q >= 1) return settle(fin); G.fade = q * q * q; drawShootBtn(); raf = requestAnimationFrame(fade); }; tm = setTimeout(() => { if (G.state === mid) settle(fin); }, 3300); sound(n); return fade(); }
-    G.state = mid; G.v = v; try { v.currentTime = 0; } catch (e) {} const p = v.play(); if (p) p.then(() => { if (G.v === v) sound(n); }, () => { if (G.v === v) settle(fin); }); tm = setTimeout(() => { if (G.v === v) settle(fin); }, (n === 'open' ? 3000 : D.close || 800) + 1500); loop(); };
+    G.state = mid; G.v = v; try { v.currentTime = 0; } catch (e) {} const p = v.play(); if (p) p.then(() => { if (G.v === v) sound(n); }, () => { if (G.v === v) settle(fin); }); tm = setTimeout(() => { if (G.v === v) settle(fin); }, (n === 'open' ? 3000 : D.close) + 1500); loop(); };
   G.shot = f => { if (G.state === 'opening' || G.state === 'open') return; gk = breath(); gt = performance.now(); fire = f; document.body.classList.add('gateOn'); run('open', 'opening', 'open'); };   // 샷 버튼을 누름: 3초 영상 → 특수효과 → 샷 (영상 중 또 눌러도 그대로 3초)
   G.reset = () => { fire = null; hush(); settle('closed'); };
   const breath = () => !D.glow || SK_CALM || (G.state !== 'closed' && G.state !== 'open') ? 0 : 0.5 - 0.5 * Math.cos((performance.now() - bt) / 1500 * TAU);   // 빨간 부분 숨쉬기 1.5초
