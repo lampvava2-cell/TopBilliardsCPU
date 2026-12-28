@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.29'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.30'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -1732,7 +1732,11 @@ document.querySelectorAll('#spinBtns button[data-da]').forEach(b => { let t1, t2
   b.addEventListener('pointerdown', e => { e.preventDefault(); go(); t1 = setTimeout(() => { t2 = setInterval(go, 70); }, 350); });
   const stop = () => { clearTimeout(t1); clearInterval(t2); }; ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, stop)); });
 $('spinReset').onclick = () => { setSpin(0, 0); };
-$('elev').oninput = e => { st.elev = +e.target.value; ui(); };
+/* 본게임 v4.44 큐 기울기는 내가 바꾼 값 그대로 유지 (샷·차례가 바뀌어도 5°로 원복 안 함) — 이 기기에 저장 */
+const ELEV_K = 'tb_elev'; window.tbElev = () => { try { const v = +localStorage.getItem(ELEV_K); return v >= 0 && v <= 90 && localStorage.getItem(ELEV_K) != null ? v : 5; } catch (e) { return 5; } };
+window.tbElevApply = () => { st.elev = tbElev(); const e = $('elev'); if (e) e.value = st.elev; };
+tbElevApply();
+$('elev').oninput = e => { st.elev = +e.target.value; try { localStorage.setItem(ELEV_K, String(st.elev)); } catch (x) {} ui(); };
 $('pow').oninput = e => { st.power = e.target.value / 1000; ui(); draw(); };
 document.querySelectorAll('#strokeSeg button').forEach(b => b.onclick = () => { st.stroke = b.dataset.s; document.querySelectorAll('#strokeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); ui(); draw(); });
 document.querySelectorAll('#angBtns button').forEach(b => { let t1, t2; const go = () => { if (play) return; st.phi += parseFloat(b.dataset.d) * Math.PI / 180; ui(); draw(); };
@@ -4343,7 +4347,7 @@ function applyLayout(lay, cue) { if (mode !== 'three') setMode('three'); const c
   COLORS = permL(MODES.three.colors, cue); NAMES = permL(MODES.three.names, cue); DOTCOL = permL(DOTS.three, cue); traceCache = null;
   balls = cm.map(c => BP.makeBall(IDS3[c], lay[c][0], lay[c][1], params)); last = prev = before = null; aimAt(2); buildPos(); ui(); draw(); }
 function layoutNow() { const cm = cuePerm(G.cue), lay = [null, null, null]; balls.forEach((b, k) => { lay[cm[k]] = [b.x, b.y]; }); return lay; }
-function resetAim() { st.a = 0; st.b = 0; st.elev = 5; st.power = 0.6; const e = $('elev'), pw = $('pow'); if (e) e.value = 5; if (pw) pw.value = Math.round(st.power * 1000);
+function resetAim() { st.a = 0; st.b = 0; tbElevApply(); st.power = 0.6; const pw = $('pow');   /* 본게임 v4.44 기울기는 원복 안 함 */ if (pw) pw.value = Math.round(st.power * 1000);
   const nb = document.querySelector('#strokeSeg button[data-s="normal"]'); if (nb && st.stroke !== 'normal') nb.click(); st.stroke = 'normal'; aimAt(2); drawSpin(); ui(); draw(); }
 
 // ---------- 컴터 두뇌: 일꾼(Worker)에서 생각 — 생각하는 동안 화면이 멈추지 않게. 안 되면 화면 쪽에서 직접 ----------
@@ -4377,7 +4381,7 @@ async function start(resume) { const id = ++runId; cheer.prep(); pTea = null; if
 // 명대사: 컴터가 득점 실패한 뒤 사람 차례로 넘어갈 때 (섞은 주머니에서 하나씩, 다 쓰면 다시 섞음)
 let quoteBag = [];
 function nextQuote() { if (typeof QUOTES === 'undefined' || !QUOTES.length) return null; if (!quoteBag.length) { quoteBag = QUOTES.map((q, i) => i); for (let i = quoteBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [quoteBag[i], quoteBag[j]] = [quoteBag[j], quoteBag[i]]; } } return QUOTES[quoteBag.pop()]; }
-function humanTurn(first, afterCpuMiss) { setMode2(); topUI(); if (first) resetAim(); if (window.setRefShot) setRefShot(G.chance === 2 ? G.ref : null);   /* v2.52 실패 뒤 같은 배치로 다시 칠 때(2회차)만 1회차 참조 삼각형 */
+function humanTurn(first, afterCpuMiss) { setMode2(); topUI(); tbElevApply();   /* 본게임 v4.44 컴터 샷(5°) 뒤에도 내 기울기로 */ if (first) resetAim(); if (window.setRefShot) setRefShot(G.chance === 2 ? G.ref : null);   /* v2.52 실패 뒤 같은 배치로 다시 칠 때(2회차)만 1회차 참조 삼각형 */
   if (afterCpuMiss) { const q = nextQuote(); if (q) { talk(q[0], '', q[1]); showBadge(`내 차례 · 수구 ${CUE_NM[G.cue]}`, 'ok', 1300); return; } }
   showBadge(G.chance === 2 ? '2회차 — 같은 배치 마지막 기회' : first ? `내 차례 · 수구 ${CUE_NM[G.cue]}` : '1회차', G.chance === 2 ? 'c2' : 'ok', 1300);
   if (Math.random() < (first ? 0.9 : 0.55)) setTimeout(() => talk(TALK.say('humanPre', { spice: G.level / 10 })), first ? 900 : 300); }
