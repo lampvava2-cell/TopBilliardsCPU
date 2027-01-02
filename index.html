@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.71'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.72'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -66,8 +66,6 @@ body.split{position:fixed;top:0;bottom:0;right:0;left:auto;width:var(--splW,440p
 @keyframes seatBl{0%,100%{opacity:.95}50%{opacity:.22}}
 @keyframes seatHit{0%{filter:brightness(1)}25%{filter:brightness(2.2);box-shadow:0 0 34px 14px #ff6ec7}100%{filter:brightness(1)}}
 @media (prefers-reduced-motion:reduce){.seatOv button,.oriBtn.seat.wait,.seatOv.done button.hit{animation:none}}
-/* v1.60 다이 자동 회전 켬/끔 버튼 */
-.oriBtn.au{color:#9fb4ad;border-color:rgba(159,180,173,.6)}.oriBtn.au[aria-pressed="true"]{color:#04150f;background:var(--brass);border-color:#d8fff2;opacity:1;box-shadow:0 0 8px rgba(47,245,196,.7)}
 .oriBtn::after{content:"";position:absolute;inset:-5px;border-radius:50%}
 #splitGrip{position:fixed;top:0;bottom:0;left:-7px;width:14px;z-index:60;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
 #splitGrip::before{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;background:var(--line);transition:background .15s}
@@ -870,7 +868,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
   const colW0 = () => Math.round(Math.max(360, Math.min(520, innerHeight * 0.47)));
   let uw = 0; try { uw = +localStorage.getItem(KEY + '_w') || 0; } catch (e) {}   // v3.03 경계 손잡이로 정한 오른쪽 창 폭(px), 0 = 기본
   const wMin = 340, wMax = () => Math.max(wMin, innerWidth - 320), colW = () => Math.round(uw ? Math.max(wMin, Math.min(wMax(), uw)) : colW0());
-  let mapQ = null, grip = null, btn = null, view = null, mc = null, mx = null, raf = 0, mo = null, cw = 0, ch = 0, ob = null, cb = null, oa = null, ca = null;
+  let mapQ = null, grip = null, btn = null, view = null, mc = null, mx = null, raf = 0, mo = null, cw = 0, ch = 0, ob = null, cb = null;
   const px = v => /em$/.test(v) ? parseFloat(v) * 16 : parseFloat(v);
   function walk(rules) { for (const r of rules) { if (r.media && r.cssRules) { let t = orig.get(r); if (t == null && /orientation|width|height/.test(r.media.mediaText)) { t = r.media.mediaText; orig.set(r, t); }
         if (t != null) { const vw = tb ? innerWidth : cw, vh = tb ? ch : innerHeight;   // 원래 화면이 놓인 칸을 '폰 세로 화면'으로 보고 판정
@@ -917,7 +915,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
        없으면 구석 나무틀(다이아 사이 빈 모서리) 안에 들어가는 크기로, 그것도 안 되면 아주 작고 흐리게 */
     const q = (x, y) => new DOMPoint(x, y).matrixTransform(M);
     const toM = c => { let x = (c.x - fx - fw / 2) * f, y = (c.y - fy - fh / 2) * f; if (ang === 2) [x, y] = [-x, -y]; else if (ang > 0) [x, y] = [-y, x]; else if (ang < 0) [x, y] = [y, -x]; return [(vw / 2 + x) / d, ((vh - 22 * d) / 2 + y) / d]; };
-    { const g = (x, y) => toM(q(x, y)), s1 = spot(g, 0, 0, view.clientWidth, view.clientHeight - 22); placeAt(ob, s1); placeAt(oa, spot(g, 0, 0, view.clientWidth, view.clientHeight - 22, s1)); seatPut(1, g); }
+    { const g = (x, y) => toM(q(x, y)), s1 = spot(g, 0, 0, view.clientWidth, view.clientHeight - 22); placeAt(ob, s1); seatPut(1, g); }
     placeCb(); bigRef((x, y) => toM(q(x, y))); }
   /* v3.56 2회차 참조 삼각형(1회차 조준점)을 큰 다이에도 — 작은 다이와 같은 물리 좌표를 큰 다이 화면 자리로 옮겨 조금 크게 */
   let rb = null; function bigRef(P) { const a = window.__refAim ? window.__refAim() : null;
@@ -928,7 +926,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
     if (rb.parentNode !== view) view.appendChild(rb); const [x, y] = P(a.x, a.y); rb.style.left = (mc.offsetLeft + x) + 'px'; rb.style.top = (mc.offsetTop + y) + 'px'; rb.hidden = false; }
   function spot(P, bx0, by0, bx1, by1, av) {   // P: 물리 좌표 → 화면 px. 다이아·숫자·쿠션/천을 안 건드리는 원 자리를 구석 대각선 빈틈에서 가까운 순으로 찾음
     const o = P(0, 0), e = P(1, 0), k = Math.hypot(e[0] - o[0], e[1] - o[1]), dm = CUSH + (RAIL - CUSH) / 2, obs = av ? [[[av.x, av.y], av.r + 4]] : [];
-    /* v1.60 다이가 저절로 돌아도 버튼은 늘 화면 오른쪽 아래 구석에 있게: 그 구석에 온 다이 모서리를 고름 */
+    /* v1.60 다이가 돌아도 버튼은 늘 화면 오른쪽 아래 구석에 있게: 그 구석에 온 다이 모서리를 고름 */
     const K = [[0, 0], [L, 0], [0, W], [L, W]].map(c => [c, P(c[0], c[1])]).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1])[0][0], ux = K[0] ? 1 : -1, uy = K[1] ? 1 : -1;
     for (let i = 0; i <= 3; i++) { const X = K[0] - ux * i * DL; obs.push([P(X, K[1] + uy * dm), 0.013 * k], [P(X, K[1] + uy * (RAIL + 0.04)), 0.03 * k]); }
     for (let j = 0; j <= 2; j++) { const Y = K[1] - uy * j * DW; obs.push([P(K[0] + ux * dm, Y), 0.013 * k], [P(K[0] + ux * (RAIL + 0.04), Y), 0.03 * k]); }
@@ -944,7 +942,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
   function placeAt(b, s) { if (!b || !s) return; const key = [s.x, s.y, s.r].map(Math.round).join(',') + (s.dim ? 'd' : ''); if (b._k === key) return; b._k = key;
     Object.assign(b.style, { left: Math.round(s.x) + 'px', top: Math.round(s.y) + 'px', width: Math.round(s.r * 2) + 'px', height: Math.round(s.r * 2) + 'px', fontSize: Math.round(s.r * 1.15) + 'px' }); b.classList.toggle('dim', !!s.dim); }
   function placeCb() { if (!cb || !M) return; const tbE = document.getElementById('topbar'), y0 = tbE && tbE.offsetParent ? tbE.getBoundingClientRect().bottom - cv.getBoundingClientRect().top + cv.offsetTop : cv.offsetTop;   /* 위쪽 메뉴 줄과 안 겹치게 */
-    const g = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(M); return [cv.offsetLeft + p.x / dpr, cv.offsetTop + p.y / dpr]; }, B = [cv.offsetLeft, Math.max(cv.offsetTop, y0), cv.offsetLeft + cv.clientWidth, cv.offsetTop + cv.clientHeight], s1 = spot(g, ...B); placeAt(cb, s1); placeAt(ca, spot(g, ...B, s1)); seatPut(0, g); }
+    const g = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(M); return [cv.offsetLeft + p.x / dpr, cv.offsetTop + p.y / dpr]; }, B = [cv.offsetLeft, Math.max(cv.offsetTop, y0), cv.offsetLeft + cv.clientWidth, cv.offsetTop + cv.clientHeight], s1 = spot(g, ...B); placeAt(cb, s1); seatPut(0, g); }
   /* v3.26 큰 다이도 터치로 조작: 큰 다이 위 손가락 위치 → 작은 다이(cv)의 같은 당구대 지점으로 바꿔서 같은 조작(큐 방향·공 옮기기)
      작은 다이가 잠겨 있으면(컴터 차례·대기·안내창 등) 큰 다이도 안 됨 */
   const mapW = e => { const q = mapQ; if (!q || !q.M) return null; const r = mc.getBoundingClientRect(), x = (e.clientX - r.left) * q.d - q.tx, y = (e.clientY - r.top) * q.d - q.ty, a = -q.ang * Math.PI / 2;
@@ -959,30 +957,22 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
     mc.addEventListener('pointermove', e => { if (mDrag !== e.pointerId) return; const ev = mEv(e); if (ev._w) window.tbAim.move(ev); });
     const mUp = e => { if (mDrag !== e.pointerId) return; mDrag = null; window.tbAim.up(); }; mc.addEventListener('pointerup', mUp); mc.addEventListener('pointercancel', mUp); }
   window.oriPlace = () => { if (cb) { oriTxt(); placeCb(); } };
-  /* v1.63 다이 자동 회전: 큐 손잡이가 향하는 다이 변(수구에서 손잡이 쪽으로 선을 그어 다이 바깥 틀을 지나는 변 = 플레이어가 서는 변)이 늘 화면 아래(6시)에 오게 90° 단위로 바로 돌림 → 실제로 그 변에 서서 공을 보는 느낌.
-     두께 조절·미세조정은 움직이는 그 순간, 다이 터치는 손을 떼는 순간 (누른 채 돌리면 손가락 밑의 다이가 움직여 조준이 튐).
-     자동 회전 버튼(AU.on) = 추가옵션 '다이 자동회전' (v1.66 같은 스위치 하나): 켬 = 지금 큐에 맞춰 돌림 · 끔 = 다이 방향을 처음 값으로
-     v1.66 내 자리 고정(SEAT): 버튼 → '형님이 서있는 위치를 고르십쇼' + 나무틀 4개 점멸 → 고른 변이 6시에 오게 고정, 그 변에 분홍 네온 한 줄. 켜져 있는 동안 자동 회전·차례 끝 되돌리기는 쉼. 다시 누르면 꺼지고 자동 회전이 켜짐
+  /* v1.72 다이 자동 회전(큐 손잡이에 맞춰 돌던 것)은 없앰. 다이는 늘 기본 방향('청년회'가 위)이고, 내 자리 고정을 켰을 때만 돌아감.
+     내 자리 고정(SEAT): 버튼 → '형님이 서있는 위치를 고르십쇼' + 나무틀 4개 점멸 → 고른 변이 6시에 오게 고정, 그 변에 분홍 네온 한 줄. 다시 누르면 꺼지고 기본 방향으로
      v1.68 고정 중에 나무틀 아무 데나 누르면 매번 다시 고르기. 고르는 동안은 컴터 차례처럼 조작판 잠금(body.seatPick) */
-  const AU = { on: true, done: '' }, SEAT = { e: null, pick: false, t0: -1e9, ov: [null, null], P: [null, null] };
-  try { AU.on = localStorage.getItem('tb_oriAuto') !== '0' && localStorage.getItem('tb_oriLive') !== '0'; localStorage.removeItem('tb_oriLive'); const e = localStorage.getItem('tb_oriSeat'); if (/^[0-3]$/.test(e || '')) SEAT.e = +e; } catch (e) {}
-  const auSave = () => { try { localStorage.setItem('tb_oriAuto', AU.on ? '1' : '0'); if (SEAT.e == null) localStorage.removeItem('tb_oriSeat'); else localStorage.setItem('tb_oriSeat', SEAT.e); } catch (e) {} };
-  const edge = () => { const c = balls[0], dx = -Math.cos(st.phi), dy = -Math.sin(st.phi), tx = dx > 1e-9 ? (L + RAIL - c.x) / dx : dx < -1e-9 ? (-RAIL - c.x) / dx : 1e9, ty = dy > 1e-9 ? (W + RAIL - c.y) / dy : dy < -1e-9 ? (-RAIL - c.y) / dy : 1e9; return tx <= ty ? (dx > 0 ? 0 : 2) : (dy > 0 ? 3 : 1); };   /* 손잡이 쪽 변: 0 오른쪽 · 1 아래 · 2 왼쪽 · 3 위 (가로 다이 기준, 시계 방향) */
-  const bestA = () => (1 - edge() + 4) % 4;   /* 그 변이 아래(1)로 오는 다이 방향 */
+  const AU = { hold: false }, SEAT = { e: null, pick: false, t0: -1e9, ov: [null, null], P: [null, null] };   /* hold = 내 차례가 아님 → 기본 방향 */
+  try { localStorage.removeItem('tb_oriLive'); localStorage.removeItem('tb_oriAuto'); const e = localStorage.getItem('tb_oriSeat'); if (/^[0-3]$/.test(e || '')) SEAT.e = +e; } catch (e) {}
+  const auSave = () => { try { if (SEAT.e == null) localStorage.removeItem('tb_oriSeat'); else localStorage.setItem('tb_oriSeat', SEAT.e); } catch (e) {} };
   let anis = []; window.__oriStop = () => { if (!anis.length) return; const l = anis; anis = []; l.forEach(x => x.cancel()); cv.parentNode.style.overflow = ''; };   /* 도는 동안만 다이 칸 밖(조작판)으로 안 넘치게 */
   function setA(aS, aB) { const r = aS % 2 === 1, f = aS === 1 || aS === 2; if (SPL) { SMH = r !== NAT; FLS = f; } else { SMN = r !== NAT; FLN = f; } if (aB != null) { vert = aB % 2 === 1; FLB = aB === 1 || aB === 2; } }
   function turn(fn) { __oriStop(); const mid = () => { const c = M && new DOMPoint(L / 2, W / 2).matrixTransform(M); return c && { x: c.x / dpr, y: c.y / dpr, s: scale, a: ORA }; }, big = () => SPL && mapQ ? { x: mapQ.tx / mapQ.d, y: mapQ.ty / mapQ.d, s: scale * dpr * mapQ.f / mapQ.d, a: bigA() } : null, o = mid(), O = big(); fn(); resize(); oriTxt(); ui(); try { TBP.sync(); } catch (e) {} const n = mid(), N = big();
     if (!o || !n || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go = (els, p, q) => { let d = ((p.a - q.a) % 4 + 4) % 4; if (!d) return; if (d === 3) d = -1; for (const el of els) { if (!el.animate) continue; const own = el === bc ? ' ' + bc.style.transform : '', og = own ? '0 0' : `${q.x}px ${q.y}px`, t = el.animate([{ transformOrigin: og, transform: `translate(${p.x - q.x}px,${p.y - q.y}px) rotate(${d * 90}deg) scale(${p.s / q.s})${own}` }, { transformOrigin: og, transform: `translate(0px,0px) rotate(0deg) scale(1)${own}` }], { duration: 260, easing: 'cubic-bezier(.45,0,.2,1)' }); anis.push(t); t.onfinish = () => { anis = anis.filter(z => z !== t); if (!anis.length) cv.parentNode.style.overflow = ''; }; } };
     cv.parentNode.style.overflow = 'hidden'; go([...cv.parentNode.children].filter(e => e.tagName === 'CANVAS' && e.clientWidth === cv.clientWidth && e.clientHeight === cv.clientHeight), o, n); if (O && N) go(bc && bc.parentNode === view && bc.style.display !== 'none' ? [mc, bc] : [mc], O, N); }   /* v1.71 큰 다이 연기 종이(bc)도 같이 돎 */
-  const auFit = () => { const a = bestA(), b = SPL ? a : null; if (a !== ORA || (b != null && b !== bigA())) turn(() => setA(a, b)); };
   const auReset = () => { if (vert || FLB || SMH || FLS || SMN || FLN) turn(() => { vert = FLB = SMH = FLS = SMN = FLN = false; }); };
-  const auKey = () => st.phi.toFixed(5) + '|' + balls[0].x.toFixed(4) + '|' + balls[0].y.toFixed(4) + NAT + SPL, auCan = () => !play && !st.edit && M && window.canShoot && canShoot() && !document.body.classList.contains('vsCpu');
-  /* v1.64 내 차례가 끝나면(컴터 차례 시작·경기 끝) 다이를 처음 방향으로 한 번 되돌리고, 다시 내 차례가 될 때까지 자동 회전을 쉼 (hold). v1.70 내 자리 고정 중에도 똑같이 처음 방향으로 두고(네온도 끔), 내 차례가 시작되면 지난 내 차례의 설정(고른 자리·자동 회전)을 그대로 이어받음 */
-  window.__oriHome = () => { if (AU.hold) return; AU.hold = true; auReset(); if (SEAT.e != null) draw(); }; window.__oriMine = () => { const was = AU.hold; AU.hold = false; AU.done = ''; if (was && SEAT.e != null) seatOn(); };
+  /* v1.64 내 차례가 끝나면(컴터 차례 시작·경기 끝) 다이를 기본 방향으로(네온도 끔). v1.70 내 차례가 시작되면 지난 내 차례에 고른 자리를 그대로 이어받음 */
+  window.__oriHome = () => { if (AU.hold) return; AU.hold = true; auReset(); if (SEAT.e != null) draw(); }; window.__oriMine = () => { const was = AU.hold; AU.hold = false; if (was && SEAT.e != null) seatOn(); };
   const seatOn = () => { SEAT.t0 = performance.now(); const f = () => { if (!play) draw(); if (performance.now() - SEAT.t0 < 660) requestAnimationFrame(f); }; f(); };   /* 네온 켜지는 동작 */
-  const auNow = () => { if (AU.on && !AU.hold) { AU.done = auKey(); auFit(); } else auReset(); };   /* 지금 상태에 맞는 방향으로 */
-  const auSet = v => { seatStop(); SEAT.e = null; AU.on = v; auSave(); auNow(); oriTxt(); draw(); };
-  const auOn = () => AU.on && SEAT.e == null && !SEAT.pick;
+  const seatOff = () => { seatStop(); SEAT.e = null; auSave(); auReset(); oriTxt(); draw(); };   /* 자리 고정 풀고 기본 방향으로 */
   /* ---- 내 자리 고정 ---- */
   const seatA = () => (1 - SEAT.e + 4) % 4, seatOk = () => ORA === seatA() && (!SPL || bigA() === seatA());
   window.seatNeon = () => { if (SEAT.e == null || AU.hold) return null; const t = performance.now() - SEAT.t0; return { e: SEAT.e, k: t > 620 ? 1 : t < 70 ? 0.2 : t < 150 ? 1 : t < 230 ? 0.15 : t < 330 ? 0.9 : t < 400 ? 0.3 : 1 }; };   /* 켜질 때 형광등처럼 두어 번 깜빡 */
@@ -999,7 +989,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
     SEAT.ov.forEach(o => { if (!o) return; o.classList.add('done'); o.querySelector(`button[data-e="${e}"]`).classList.add('hit'); o.querySelector('p').textContent = AU.hold ? '✓ 내 차례에 적용' : '✓ 여기가 내 자리'; });   /* 고른 나무틀이 번쩍 → 다이가 돌아감 */
     SEAT.tm = setTimeout(() => { seatStop(); SEAT.e = e; auSave(); if (!AU.hold && !seatOk()) turn(() => setA(seatA(), SPL ? seatA() : null)); oriTxt(); seatOn(); }, 430); }
   const seatBusy = () => !play && !document.body.classList.contains('vsCpu') && /^open/.test(GATE.state);   /* 샷 버튼을 눌러 영상이 나가는 3초 동안은 고르기를 열지 않음 (샷이 끊기지 않게) */
-  const seatTap = () => { if (SEAT.pick || SEAT.e != null) { seatStop(); SEAT.e = null; AU.on = true; auSave(); auNow(); oriTxt(); draw(); } else if (!seatBusy()) seatPick(); };   /* 켜져 있거나 고르는 중에 다시 누르면 끔 → 늘 자동 회전으로 */
+  const seatTap = () => { if (SEAT.pick || SEAT.e != null) seatOff(); else if (!seatBusy()) seatPick(); };   /* 켜져 있거나 고르는 중에 다시 누르면 끔 */
   const seatBack = () => { if (SEAT.e == null) return seatTap(); seatStop(); oriTxt(); };   /* 다시 고르기를 그만두면 고른 자리는 그대로 */
   window.seatPicking = () => SEAT.pick;
   const seatRail = p => { const d = Math.max(-p.x, p.x - L, -p.y, p.y - W); return SEAT.e != null && !SEAT.pick && !st.edit && !play && !seatBusy() && d >= CUSH * 0.6 && d <= RAIL + 0.05; };   /* 지금 누르면 자리 고르기가 열리는 나무틀 위인지 */
@@ -1012,25 +1002,20 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
   { const vb = cv.parentNode; vb.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) return; let c = ''; if (M && (e.target === cv || e.target === vb)) { const r = cv.getBoundingClientRect(), w = new DOMPoint((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr).matrixTransform(M.inverse());   /* toWorld 는 도는 동작을 멈추므로 안 씀 */
       if (e.target === cv && seatRail(w)) c = SEAT_CUR; else if (w.x >= -RAIL && w.x <= L + RAIL && w.y >= -RAIL && w.y <= W + RAIL) c = 'crosshair'; } if (vb._cur !== c) { vb._cur = c; vb.style.cursor = c; } }); }
   (window.tbBackHooks = window.tbBackHooks || []).push(() => SEAT.pick ? (seatBack(), true) : false);
-  const auLoop = () => { requestAnimationFrame(auLoop); if (SEAT.pick && SEAT.e == null) return;
-    if (SEAT.e != null) { if (!AU.hold && M && !drag && mDrag == null && !seatOk()) turn(() => setA(seatA(), SPL ? seatA() : null)); return; }   /* 화면을 돌리거나 창분리를 바꿔도 내 자리는 늘 6시 */
-    if (!AU.on || AU.hold || drag || mDrag != null || !auCan()) return; const k = auKey(); if (k === AU.done) return; AU.done = k; auFit(); }; requestAnimationFrame(auLoop);
-  function autoBtn(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oriBtn au ' + cls; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="2.6" width="17.6" height="10.4" rx="1.6" stroke-width="2"/><circle cx="12" cy="7.8" r="1.9" fill="currentColor" stroke="none"/><path d="M12 12.2V17" stroke-width="1.8"/><path d="M12 17.4V22" stroke-width="3.6"/></svg>';
-    b.onclick = e => { e.stopPropagation(); b.blur(); auSet(!auOn()); }; b.addEventListener('pointerdown', e => e.stopPropagation()); return b; }
-  function liveBtn() { const f = document.createDocumentFragment(), mk = (id, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = id; b.onclick = fn; f.appendChild(b); return b; };   /* v1.66 추가옵션: 다이 모서리의 두 아이콘과 같은 스위치 */
-    mk('oriLiveBtn', () => auSet(!auOn())); mk('oriSeatBtn', () => { const mb = document.getElementById('moreBtn'); if (mb && SEAT.e == null && !SEAT.pick) mb.click(); seatTap(); }); setTimeout(oriTxt, 0); return f; }
-  window.__oriLive = liveBtn; window.__oriDbg = () => ({ on: auOn(), seat: SEAT.e, pick: SEAT.pick, a: ORA, b: SPL ? bigA() : null, fit: (edge() + ORA) % 4 === 1 && (!SPL || (edge() + bigA()) % 4 === 1), ani: anis.length });
-  setTimeout(() => (window.tbHintReset = window.tbHintReset || []).push(() => { AU.done = ''; auSet(true); }), 0);
+  const seatLoop = () => { requestAnimationFrame(seatLoop); if (SEAT.e != null && !AU.hold && M && !drag && mDrag == null && !seatOk()) turn(() => setA(seatA(), SPL ? seatA() : null)); }; requestAnimationFrame(seatLoop);   /* 화면을 돌리거나 창분리를 바꿔도 내 자리는 늘 6시 */
+  function seatChip() { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'oriSeatBtn'; b.onclick = () => { const mb = document.getElementById('moreBtn'); if (mb && SEAT.e == null && !SEAT.pick) mb.click(); seatTap(); }; setTimeout(oriTxt, 0); return b; }   /* 추가옵션: 다이 모서리 아이콘과 같은 스위치 */
+  window.__seatChip = seatChip; window.__oriDbg = () => ({ seat: SEAT.e, pick: SEAT.pick, a: ORA, b: SPL ? bigA() : null, ani: anis.length });
+  setTimeout(() => (window.tbHintReset = window.tbHintReset || []).push(seatOff), 0);
   function seatBtn(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oriBtn seat ' + cls; b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.4" y="2.6" width="19.2" height="4.4" rx="1.4"/><circle cx="12" cy="12" r="3.1"/><path d="M5.6 21.6c0-3.6 2.7-5.6 6.4-5.6s6.4 2 6.4 5.6z"/></svg>';   /* 나무틀 앞에 선 사람 */
     b.onclick = e => { e.stopPropagation(); b.blur(); seatTap(); }; b.addEventListener('pointerdown', e => e.stopPropagation()); return b; }
-  function oriTxt() { const on = auOn(), sOn = SEAT.e != null; for (const b of [oa, ca]) if (b) { b.title = '다이 자동 회전 ' + (on ? '켜짐 (누르면 끄고 처음 방향으로)' : sOn ? '쉬는 중 · 내 자리 고정 (누르면 자리 고정을 풀고 켬)' : '꺼짐 (누르면 큐 손잡이 쪽이 아래로 오게 돌림)'); b.setAttribute('aria-label', '다이 자동 회전'); b.setAttribute('aria-pressed', on); }
-    for (const b of [ob, cb]) if (b) { b.title = sOn ? '내 자리 고정 켜짐 (누르면 풀고 자동 회전으로)' : SEAT.pick ? '자리 고르기 취소 (자동 회전으로)' : '내 자리 고르기: 고른 나무틀이 늘 아래로'; b.setAttribute('aria-label', '내 자리 고정'); b.setAttribute('aria-pressed', sOn); b.classList.toggle('wait', SEAT.pick); }
-    const l = document.getElementById('oriLiveBtn'), q = document.getElementById('oriSeatBtn'); if (l) { l.textContent = '🎱 다이 자동회전 ' + (on ? '켜짐' : sOn ? '쉬는 중' : '꺼짐'); l.title = '조준을 바꿀 때마다 큐 손잡이 쪽(내가 서는 쪽)이 아래로 오게 다이를 저절로 돌림'; l.setAttribute('aria-pressed', on); }
+  function oriTxt() { const sOn = SEAT.e != null;
+    for (const b of [ob, cb]) if (b) { b.title = sOn ? '내 자리 고정 켜짐 (누르면 풀고 기본 방향으로)' : SEAT.pick ? '자리 고르기 취소' : '내 자리 고르기: 고른 나무틀이 늘 아래로'; b.setAttribute('aria-label', '내 자리 고정'); b.setAttribute('aria-pressed', sOn); b.classList.toggle('wait', SEAT.pick); }
+    const q = document.getElementById('oriSeatBtn');
     if (q) { q.textContent = '🧍 내 자리 고정 ' + (sOn ? '켜짐' : '꺼짐'); q.title = '나무틀 하나를 내 자리로 골라 늘 아래(6시)에 두기'; q.setAttribute('aria-pressed', sOn); } }
   window.splitBoost = mainPxPerM => { if (!view) return 1; const d = window.devicePixelRatio || 1, vw = (isTB() ? innerWidth : innerWidth - colW()) * d, vh = (isTB() ? innerHeight - colH() : innerHeight) * d;
     const a = vert ? W : L, c = vert ? L : W, want = Math.min(vw / (a + 2 * RAIL + 0.2), (vh - 50 * d) / (c + 2 * RAIL + 0.2)); return Math.min(4, want / mainPxPerM); };
   function set(on) { if (on === SPL && (!on || cur === szKey())) return; if (on !== SPL && SEAT.pick) { seatStop(); setTimeout(oriTxt, 0); } SPL = on; sync();
-    if (on) { if (!view) { view = document.createElement('div'); view.id = 'splitView'; view.innerHTML = '<canvas aria-label="당구대 크게 보기 (터치로 큐 방향 정하기)"></canvas><div class="splitCap"></div>'; mc = view.querySelector('canvas'); mx = mc.getContext('2d'); mirrorInput(); ob = seatBtn('big'); view.appendChild(ob); oa = autoBtn('big'); view.appendChild(oa); oriTxt(); }
+    if (on) { if (!view) { view = document.createElement('div'); view.id = 'splitView'; view.innerHTML = '<canvas aria-label="당구대 크게 보기 (터치로 큐 방향 정하기)"></canvas><div class="splitCap"></div>'; mc = view.querySelector('canvas'); mx = mc.getContext('2d'); mirrorInput(); ob = seatBtn('big'); view.appendChild(ob); oriTxt(); }
       if (!view.isConnected) document.body.appendChild(view);
       if (!grip) { grip = document.createElement('div'); grip.id = 'splitGrip'; grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical'); grip.setAttribute('aria-label', '왼쪽 다이 / 오른쪽 화면 폭 조절 (좌우로 끌기, 두 번 누르면 기본)'); grip.title = '좌우로 끌어서 폭 조절 · 두 번 누르면 기본 폭'; grip.tabIndex = 0; grip.innerHTML = '<i></i>';
         let drag = false, pend = 0; const go = e => { if (tb) uh = innerHeight - e.clientY; else uw = innerWidth - e.clientX; if (!pend) pend = requestAnimationFrame(() => { pend = 0; set(true); }); };
@@ -1066,7 +1051,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
       if (!SPL && !fits()) { layNote(innerHeight > innerWidth ? '📱 세로 화면에서는 창분리를 쓰지 않아요.\n\n세로 화면은 폰과 똑같은 화면으로 보여요. 다이를 왼쪽에 크게 띄우려면 화면을 가로로 돌려 주세요 (가로 폭 900px 이상).' : '🖥 지금 화면 크기로는 창분리를 쓸 수 없어요.\n\n가로 화면 폭 900px 이상에서 쓸 수 있어요. 창을 더 크게(또는 최대화) 한 뒤 다시 눌러 주세요.'); return; }
       if (SPL) { layAsk('🖥 창분리 ON 이 더 좋아요!\n\n' + (TB_DEV === 'tablet' ? '태블릿' : '데스크탑') + '에서는 다이를 크게 따로 보면서 조작은 폰과 같은 배치로 할 수 있어 훨씬 편해요.\n그래도 끌까요?', '켜 둘게요', '그래도 끄기', () => sv(false)); return; }
       sv(true); };
-    { const vw0 = document.getElementById('view'); if (vw0) { cb = seatBtn('small'); vw0.appendChild(cb); ca = autoBtn('small'); vw0.appendChild(ca); } }   /* 내 자리 고정 · 자동 회전 버튼 (모든 기기) */
+    { const vw0 = document.getElementById('view'); if (vw0) { cb = seatBtn('small'); vw0.appendChild(cb); } }   /* 내 자리 고정 버튼 (모든 기기) */
     tb.prepend(btn); btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🖥 창분리 OFF'; apply(); addEventListener('resize', () => { apply(); hintLater(); }); hintLater(); }
   /* v3.05 넓은 가로 화면인데 창분리를 안 쓰고 있으면 한 번 추천 (닫으면 이번 접속 동안은 다시 안 뜸 · '다시 보지 않기'는 기기에 기억) */
   let hintT = 0, hinted = false; const hintOff = () => { try { return localStorage.getItem(KEY + '_nohint') === '1' || sessionStorage.getItem(KEY + '_hinted') === '1'; } catch (e) { return hinted; } };
@@ -2905,7 +2890,7 @@ setTimeout(() => { if (!window.IS_MATCH) (() => {
   ($('chalkBtn') || $('modeSeg')).after(btn);
   const box = document.createElement('div'); box.id = 'moreBox'; box.hidden = true; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '추가옵션 모음');
   box.innerHTML = '<div class="mh">추가옵션 모음</div>'; $('view').appendChild(box);
-  ['menu', 'themeBtn', 'guideBtn', 'numBtn', 'soundBtn', 'fxBtn', 'vibBtn'].forEach(id => { const el = $(id); if (el) box.appendChild(el); }); if (window.__oriLive) box.appendChild(__oriLive());   // 원래 버튼을 그대로 옮김(기능·저장값 그대로)
+  ['menu', 'themeBtn', 'guideBtn', 'numBtn', 'soundBtn', 'fxBtn', 'vibBtn'].forEach(id => { const el = $(id); if (el) box.appendChild(el); }); if (window.__seatChip) box.appendChild(__seatChip());   // 원래 버튼을 그대로 옮김(기능·저장값 그대로)
   const place = () => { const v = $('view').getBoundingClientRect(), r = btn.getBoundingClientRect(); box.style.top = (r.bottom - v.top + 6) + 'px'; box.style.left = Math.max(6, Math.min(r.left - v.left, v.width - box.offsetWidth - 6)) + 'px'; };
   const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', on); btn.textContent = on ? '⚙ 추가옵션 모음 ▴' : '⚙ 추가옵션 모음 ▾'; btn.classList.toggle('on', on); if (on) place(); };
   btn.onclick = e => { e.stopPropagation(); show(box.hidden); };
@@ -3028,7 +3013,7 @@ setTimeout(() => { const tb = $('topbar'), sb = $('splitBtn'), fb = $('fsBtn'); 
         for (const k of Object.keys(sessionStorage)) if (/^tb_split/.test(k) || /^tb_(land|max|zoom)Hint$/.test(k)) sessionStorage.removeItem(k); } catch (e) {}
       try { if (window.splitReset) splitReset(); } catch (e) {} (window.tbHintReset || []).forEach(f => { try { f(); } catch (e) {} });
       const z = window.tbZoom ? tbZoom() : 100;
-      layNote('↺ 화면 레이아웃을 기본값으로 되돌렸어요.\n\n· 창분리: ' + (TB_DEV === 'phone' ? 'OFF (폰)' : 'ON (넓은 화면이면)') + '\n· 다이 방향·칸 크기: 처음 값 (자리 고정 풀림, 자동회전 켜짐)' + (TB_DEV === 'desktop' ? '\n\n🔍 크롬 화면 배율: ' + z + '%' + (z !== 100 ? ' → 키보드 Ctrl + 0 을 누르면 100% 가 돼요 (웹페이지가 직접 바꿀 수는 없어요)' : ' ✅') : '')); };
+      layNote('↺ 화면 레이아웃을 기본값으로 되돌렸어요.\n\n· 창분리: ' + (TB_DEV === 'phone' ? 'OFF (폰)' : 'ON (넓은 화면이면)') + '\n· 다이 방향·칸 크기: 처음 값 (자리 고정 풀림)' + (TB_DEV === 'desktop' ? '\n\n🔍 크롬 화면 배율: ' + z + '%' + (z !== 100 ? ' → 키보드 Ctrl + 0 을 누르면 100% 가 돼요 (웹페이지가 직접 바꿀 수는 없어요)' : ' ✅') : '')); };
     r.append(n, c); box.appendChild(r); }
   tb.appendChild(btn);
   const place = () => { const v = $('view').getBoundingClientRect(), r = btn.getBoundingClientRect(); box.style.top = (r.bottom - v.top + 6) + 'px'; box.style.left = Math.max(6, Math.min(r.left - v.left, v.width - box.offsetWidth - 6)) + 'px'; };
