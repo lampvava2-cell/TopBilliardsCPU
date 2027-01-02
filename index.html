@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.67'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.68'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -58,7 +58,7 @@ body.split{position:fixed;top:0;bottom:0;right:0;left:auto;width:var(--splW,440p
 .oriBtn.seat{color:#ffb3df;border-color:rgba(255,120,200,.7)}.oriBtn svg{width:78%;height:78%;display:block}.oriBtn.seat[aria-pressed="true"]{color:#2a0018;background:#ff6ec7;border-color:#ffe3f4;opacity:1;box-shadow:0 0 9px rgba(255,80,190,.85)}
 .oriBtn.seat.wait{animation:seatBl .8s ease-in-out infinite;opacity:1}
 .seatOv{position:absolute;inset:0;z-index:5;pointer-events:auto;touch-action:none;cursor:default}
-.seatOv button{position:absolute;padding:0;margin:0;border:0;border-radius:6px;background:#ff8fd4;box-shadow:0 0 12px 3px rgba(255,80,190,.85);cursor:pointer;animation:seatBl .8s ease-in-out infinite;touch-action:manipulation}
+.seatOv button{position:absolute;padding:0;margin:0;border:0;border-radius:6px;background:#ff8fd4;box-shadow:0 0 12px 3px rgba(255,80,190,.85);cursor:var(--seatCur,pointer);animation:seatBl .8s ease-in-out infinite;touch-action:manipulation}
 .seatOv button::before{content:"";position:absolute;inset:var(--hit)}
 .seatOv button:hover{background:#fff}
 .seatOv p{position:absolute;left:0;top:0;transform:translate(-50%,-50%);margin:0;padding:10px 16px;border-radius:12px;white-space:nowrap;font:800 17px/1.3 var(--f-body);color:#fff;background:rgba(20,2,14,.88);border:1.5px solid #ff6ec7;box-shadow:0 0 14px rgba(255,80,190,.55);pointer-events:none}
@@ -954,13 +954,15 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
   const mEv = e => ({ clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, _w: mapW(e) });
   function mirrorInput() { mc.style.pointerEvents = 'auto'; mc.style.touchAction = 'none'; mc.style.cursor = 'crosshair';
     mc.addEventListener('pointerdown', e => { if (!window.tbAim || !cvOpen()) return; const ev = mEv(e); if (!ev._w) return; e.preventDefault(); try { mc.setPointerCapture(e.pointerId); } catch (er) {} mDrag = e.pointerId; window.tbAim.down(ev); });
+    mc.addEventListener('pointermove', e => seatHover(mc, e, SEAT.e != null && cvOpen() ? mapW(e) : null));
     mc.addEventListener('pointermove', e => { if (mDrag !== e.pointerId) return; const ev = mEv(e); if (ev._w) window.tbAim.move(ev); });
     const mUp = e => { if (mDrag !== e.pointerId) return; mDrag = null; window.tbAim.up(); }; mc.addEventListener('pointerup', mUp); mc.addEventListener('pointercancel', mUp); }
   window.oriPlace = () => { if (cb) { oriTxt(); placeCb(); } };
   /* v1.63 다이 자동 회전: 큐 손잡이가 향하는 다이 변(수구에서 손잡이 쪽으로 선을 그어 다이 바깥 틀을 지나는 변 = 플레이어가 서는 변)이 늘 화면 아래(6시)에 오게 90° 단위로 바로 돌림 → 실제로 그 변에 서서 공을 보는 느낌.
      두께 조절·미세조정은 움직이는 그 순간, 다이 터치는 손을 떼는 순간 (누른 채 돌리면 손가락 밑의 다이가 움직여 조준이 튐).
      자동 회전 버튼(AU.on) = 추가옵션 '다이 자동회전' (v1.66 같은 스위치 하나): 켬 = 지금 큐에 맞춰 돌림 · 끔 = 다이 방향을 처음 값으로
-     v1.66 내 자리 고정(SEAT): 버튼 → '형님이 서있는 위치를 고르십쇼' + 나무틀 4개 점멸 → 고른 변이 6시에 오게 고정, 그 변에 분홍 네온 한 줄. 켜져 있는 동안 자동 회전·차례 끝 되돌리기는 쉼. 다시 누르면 꺼지고 자동 회전으로 돌아감 */
+     v1.66 내 자리 고정(SEAT): 버튼 → '형님이 서있는 위치를 고르십쇼' + 나무틀 4개 점멸 → 고른 변이 6시에 오게 고정, 그 변에 분홍 네온 한 줄. 켜져 있는 동안 자동 회전·차례 끝 되돌리기는 쉼. 다시 누르면 꺼지고 자동 회전이 켜짐
+     v1.68 고정 중에 나무틀 아무 데나 누르면 매번 다시 고르기. 고르는 동안은 컴터 차례처럼 조작판 잠금(body.seatPick) */
   const AU = { on: true, done: '' }, SEAT = { e: null, pick: false, t0: -1e9, ov: [null, null], P: [null, null] };
   try { AU.on = localStorage.getItem('tb_oriAuto') !== '0' && localStorage.getItem('tb_oriLive') !== '0'; localStorage.removeItem('tb_oriLive'); const e = localStorage.getItem('tb_oriSeat'); if (/^[0-3]$/.test(e || '')) SEAT.e = +e; } catch (e) {}
   const auSave = () => { try { localStorage.setItem('tb_oriAuto', AU.on ? '1' : '0'); if (SEAT.e == null) localStorage.removeItem('tb_oriSeat'); else localStorage.setItem('tb_oriSeat', SEAT.e); } catch (e) {} };
@@ -988,15 +990,25 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
       Object.assign(b.style, { left: Math.min(a[0], c[0]) + 'px', top: Math.min(a[1], c[1]) + 'px', width: Math.abs(c[0] - a[0]) + 'px', height: Math.abs(c[1] - a[1]) + 'px' });
       b.style.setProperty('--hit', [[0, out, 0, inn], [inn, 0, out, 0], [0, inn, 0, out], [out, 0, inn, 0]][side].map(v => -v + 'px').join(' ')); b.setAttribute('aria-label', ['오른쪽', '아래쪽', '왼쪽', '위쪽'][side] + ' 나무틀을 내 자리로'); });
     const m = P(L / 2, W / 2), t = o.querySelector('p'); t.style.left = m[0] + 'px'; t.style.top = m[1] + 'px'; }
-  function seatStop() { clearTimeout(SEAT.tm); SEAT.pick = SEAT.wait = false; SEAT.ov.forEach((o, i) => { if (o) o.remove(); SEAT.ov[i] = null; }); }
-  function seatPick() { seatStop(); SEAT.pick = true; SEAT.pl = play; for (const i of SPL ? [0, 1] : [0]) { const o = document.createElement('div'); o.className = 'seatOv'; o.setAttribute('role', 'group'); o.setAttribute('aria-label', '형님이 서있는 위치를 고르십쇼'); o.innerHTML = [0, 1, 2, 3].map(e => `<button type="button" data-e="${e}"></button>`).join('') + '<p role="status">형님이 서있는 위치를 고르십쇼</p>';
-      ['pointerdown', 'pointermove', 'pointerup', 'click'].forEach(n => o.addEventListener(n, v => v.stopPropagation())); o.querySelectorAll('button').forEach(b => { b.onclick = () => seatSet(+b.dataset.e); }); SEAT.ov[i] = o; if (SEAT.P[i]) seatPut(i, SEAT.P[i]); } oriTxt(); }
+  function seatStop() { clearTimeout(SEAT.tm); SEAT.pick = SEAT.wait = SEAT.dn = false; document.body.classList.remove('seatPick'); SEAT.ov.forEach((o, i) => { if (o) o.remove(); SEAT.ov[i] = null; }); }
+  function seatPick() { seatStop(); SEAT.pick = true; SEAT.pl = play; document.body.classList.add('seatPick'); for (const i of SPL ? [0, 1] : [0]) { const o = document.createElement('div'); o.className = 'seatOv'; o.setAttribute('role', 'group'); o.setAttribute('aria-label', '형님이 서있는 위치를 고르십쇼'); o.innerHTML = [0, 1, 2, 3].map(e => `<button type="button" data-e="${e}"></button>`).join('') + '<p role="status">형님이 서있는 위치를 고르십쇼</p>';
+      ['pointerdown', 'pointermove', 'pointerup', 'click'].forEach(n => o.addEventListener(n, v => v.stopPropagation())); o.addEventListener('pointerdown', () => { SEAT.dn = true; }, true); o.querySelectorAll('button').forEach(b => { b.onclick = v => { if (v.detail && !SEAT.dn) return; seatSet(+b.dataset.e); }; });   /* 고르기를 연 그 터치가 바로 선택이 되지 않게 새로 누른 것만 */ SEAT.ov[i] = o; if (SEAT.P[i]) seatPut(i, SEAT.P[i]); } oriTxt(); }
   function seatSet(e) { if (!SEAT.pick || SEAT.wait) return; SEAT.wait = true; popSnd(); try { if (st.vib && navigator.vibrate) navigator.vibrate(35); } catch (er) {}
     SEAT.ov.forEach(o => { if (!o) return; o.classList.add('done'); o.querySelector(`button[data-e="${e}"]`).classList.add('hit'); o.querySelector('p').textContent = '✓ 여기가 내 자리'; });   /* 고른 나무틀이 번쩍 → 다이가 돌아감 */
     SEAT.tm = setTimeout(() => { seatStop(); SEAT.e = e; SEAT.t0 = performance.now(); auSave(); if (!seatOk()) turn(() => setA(seatA(), SPL ? seatA() : null)); oriTxt(); const f = () => { if (!play) draw(); if (performance.now() - SEAT.t0 < 660) requestAnimationFrame(f); }; f(); }, 430); }
-  const seatTap = () => { if (SEAT.pick || SEAT.e != null) { seatStop(); SEAT.e = null; auSave(); auNow(); oriTxt(); draw(); } else seatPick(); };   /* 켜져 있거나 고르는 중에 다시 누르면 끔 */
-  (window.tbBackHooks = window.tbBackHooks || []).push(() => SEAT.pick ? (seatTap(), true) : false);
-  const auLoop = () => { requestAnimationFrame(auLoop); if (SEAT.pick) { if (play && play !== SEAT.pl && !document.body.classList.contains('vsCpu')) seatTap(); return; }   /* 고르는 중에 샷을 치면 고르기 취소 */
+  const seatBusy = () => !play && !document.body.classList.contains('vsCpu') && /^open/.test(GATE.state);   /* 샷 버튼을 눌러 영상이 나가는 3초 동안은 고르기를 열지 않음 (샷이 끊기지 않게) */
+  const seatTap = () => { if (SEAT.pick || SEAT.e != null) { seatStop(); SEAT.e = null; AU.on = true; auSave(); auNow(); oriTxt(); draw(); } else if (!seatBusy()) seatPick(); };   /* 켜져 있거나 고르는 중에 다시 누르면 끔 → 늘 자동 회전으로 */
+  const seatBack = () => { if (SEAT.e == null) return seatTap(); seatStop(); oriTxt(); };   /* 다시 고르기를 그만두면 고른 자리는 그대로 */
+  window.seatPicking = () => SEAT.pick;
+  const seatRail = p => { const d = Math.max(-p.x, p.x - L, -p.y, p.y - W); return SEAT.e != null && !SEAT.pick && !st.edit && !play && !seatBusy() && d >= CUSH * 0.6 && d <= RAIL + 0.05; };   /* 지금 누르면 자리 고르기가 열리는 나무틀 위인지 */
+  window.__seatHit = p => { if (!seatRail(p)) return false; seatPick(); popSnd(); return true; };
+  /* 마우스: 누를 수 있는 나무틀 위에서는 커서를 분홍 '사람 서는 자리' 모양으로 */
+  const SEAT_CUR = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M16 1.5l5 6h-10z" fill="#fff" stroke="#2a0018" stroke-width="1.4" stroke-linejoin="round"/><circle cx="16" cy="14" r="5" fill="#ff6ec7" stroke="#fff" stroke-width="1.8"/><path d="M5.5 30c0-6.2 4.5-9.2 10.5-9.2s10.5 3 10.5 9.2z" fill="#ff6ec7" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>') + '") 16 2, pointer';   /* 뾰족한 끝이 누르는 자리 */
+  document.documentElement.style.setProperty('--seatCur', SEAT_CUR);
+  const seatHover = (el, e, w) => { if (e.pointerType !== 'mouse') return; const on = !e.buttons && !!w && seatRail(w); if (on === !!el._sc) return; el._sc = on; if (on) { el._c0 = el.style.cursor; el.style.cursor = SEAT_CUR; } else el.style.cursor = el._c0 || ''; };
+  cv.addEventListener('pointermove', e => { let w = null; if (M && SEAT.e != null && !anis.length) { const r = cv.getBoundingClientRect(); w = new DOMPoint((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr).matrixTransform(M.inverse()); } seatHover(cv, e, w); });   /* toWorld 는 도는 동작을 멈추므로 안 씀 */
+  (window.tbBackHooks = window.tbBackHooks || []).push(() => SEAT.pick ? (seatBack(), true) : false);
+  const auLoop = () => { requestAnimationFrame(auLoop); if (SEAT.pick && SEAT.e == null) return;
     if (SEAT.e != null) { if (M && !drag && mDrag == null && !seatOk()) turn(() => setA(seatA(), SPL ? seatA() : null)); return; }   /* 화면을 돌리거나 창분리를 바꿔도 내 자리는 늘 6시 */
     if (!AU.on || AU.hold || drag || mDrag != null || !auCan()) return; const k = auKey(); if (k === AU.done) return; AU.done = k; auFit(); }; requestAnimationFrame(auLoop);
   function autoBtn(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oriBtn au ' + cls; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="2.6" width="17.6" height="10.4" rx="1.6" stroke-width="2"/><circle cx="12" cy="7.8" r="1.9" fill="currentColor" stroke="none"/><path d="M12 12.2V17" stroke-width="1.8"/><path d="M12 17.4V22" stroke-width="3.6"/></svg>';
@@ -1008,7 +1020,7 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
   function seatBtn(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oriBtn seat ' + cls; b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.4" y="2.6" width="19.2" height="4.4" rx="1.4"/><circle cx="12" cy="12" r="3.1"/><path d="M5.6 21.6c0-3.6 2.7-5.6 6.4-5.6s6.4 2 6.4 5.6z"/></svg>';   /* 나무틀 앞에 선 사람 */
     b.onclick = e => { e.stopPropagation(); b.blur(); seatTap(); }; b.addEventListener('pointerdown', e => e.stopPropagation()); return b; }
   function oriTxt() { const on = auOn(), sOn = SEAT.e != null; for (const b of [oa, ca]) if (b) { b.title = '다이 자동 회전 ' + (on ? '켜짐 (누르면 끄고 처음 방향으로)' : sOn ? '쉬는 중 · 내 자리 고정 (누르면 자리 고정을 풀고 켬)' : '꺼짐 (누르면 큐 손잡이 쪽이 아래로 오게 돌림)'); b.setAttribute('aria-label', '다이 자동 회전'); b.setAttribute('aria-pressed', on); }
-    for (const b of [ob, cb]) if (b) { b.title = sOn ? '내 자리 고정 켜짐 (누르면 풀기)' : SEAT.pick ? '자리 고르기 취소' : '내 자리 고르기: 고른 나무틀이 늘 아래로'; b.setAttribute('aria-label', '내 자리 고정'); b.setAttribute('aria-pressed', sOn); b.classList.toggle('wait', SEAT.pick); }
+    for (const b of [ob, cb]) if (b) { b.title = sOn ? '내 자리 고정 켜짐 (누르면 풀고 자동 회전으로)' : SEAT.pick ? '자리 고르기 취소 (자동 회전으로)' : '내 자리 고르기: 고른 나무틀이 늘 아래로'; b.setAttribute('aria-label', '내 자리 고정'); b.setAttribute('aria-pressed', sOn); b.classList.toggle('wait', SEAT.pick); }
     const l = document.getElementById('oriLiveBtn'), q = document.getElementById('oriSeatBtn'); if (l) { l.textContent = '🎱 다이 자동회전 ' + (on ? '켜짐' : sOn ? '쉬는 중' : '꺼짐'); l.title = '조준을 바꿀 때마다 큐 손잡이 쪽(내가 서는 쪽)이 아래로 오게 다이를 저절로 돌림'; l.setAttribute('aria-pressed', on); }
     if (q) { q.textContent = '🧍 내 자리 고정 ' + (sOn ? '켜짐' : '꺼짐'); q.title = '나무틀 하나를 내 자리로 골라 늘 아래(6시)에 두기'; q.setAttribute('aria-pressed', sOn); } }
   window.splitBoost = mainPxPerM => { if (!view) return 1; const d = window.devicePixelRatio || 1, vw = (isTB() ? innerWidth : innerWidth - colW()) * d, vh = (isTB() ? innerHeight - colH() : innerHeight) * d;
@@ -1653,6 +1665,7 @@ function drawCue(gap, phi = st.phi, at = null) { const c = at || balls[0], dx = 
 /* ---------- input ---------- */
 let drag = null;
 const aimDown = e => { if (play) return; if (!e._w) cv.setPointerCapture(e.pointerId); const p = toWorld(e);
+  if (!st.edit && window.__seatHit && __seatHit(p)) { drag = null; return; }   /* v1.68 내 자리 고정 중: 나무틀을 누르면 조준 대신 자리 고르기 */
   if (!st.edit && TBP.pick(p)) { drag = null; return; }   /* v3.69 나무틀 위 소품을 누르면 조준 대신 그 물건 큰 그림 */
   if (st.edit) { let k = -1, best = 0.14; balls.forEach((b, i) => { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < best) { best = d; k = i; } }); drag = { k }; return; }
   drag = { aim: true, hist: [] }; aimPoint(p); }; cv.addEventListener('pointerdown', aimDown);
@@ -4334,7 +4347,7 @@ const css = document.createElement('style'); css.textContent = `
 #vsLv.chip.free{cursor:pointer}
 #vsScore.chip b{color:var(--brass)}
 #vsScore.chip .c{color:#9fd3ff}
-body.vsCpu #panel{pointer-events:none;opacity:.5}
+body.vsCpu #panel,body.seatPick #panel{pointer-events:none;opacity:.5}
 body.vsCpu #cv,body.vsWait #cv,body.vsWait #panel{pointer-events:none}
 #vsBadge{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:6;pointer-events:none;padding:8px 16px;border-radius:12px;font-weight:800;font-size:17px;white-space:nowrap;background:rgba(5,10,9,.88);border:1px solid var(--brass);color:var(--brass);opacity:0;transition:opacity .3s}
 #vsBadge.on{opacity:1}#vsBadge.cpu{color:#9fd3ff;border-color:#5f8fb8}#vsBadge.c2{color:#ff8f7f;border-color:#c0523f}#vsBadge.ok{color:#8fe39a;border-color:#4f9a5a}
@@ -4621,7 +4634,7 @@ function think(m) { return new Promise((ok, no) => {
 
 // ---------- 경기 진행 ----------
 let busyFlag = false, cpuShooting = false, runId = 0;
-window.canShoot = () => !!G && !G.winner && !busyFlag && (G.turn === 'h' || cpuShooting);
+window.canShoot = () => !!G && !G.winner && !busyFlag && ((G.turn === 'h' && !(window.seatPicking && seatPicking())) || cpuShooting);   /* 자리 고르는 동안 내 샷은 잠금 */
 const setMode2 = () => { document.body.classList.toggle('vsCpu', !!G && G.turn === 'c' && !G.winner); document.body.classList.toggle('vsWait', busyFlag); };
 const pickCpuAv = () => CPU_LIST.length ? Math.floor(Math.random() * CPU_LIST.length) : null;
 function newMatch() { const level = P.level = FIX_LV; P.free = false; P.matchNo++; const bb = breakBalls(true);
