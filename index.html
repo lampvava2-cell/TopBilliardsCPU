@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.63'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
+<title>독립판 · 컴터 1대1</title><meta name="theme-color" content="#10d9a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/solo-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/solo-192.png"><link rel="apple-touch-icon" href="icons/solo-192.png"><script>window.VS_MODE=1;window.CPU_SOLO=1;window.SOLO_VER='v1.64'</script><script>/* 독립 게임: 저장 이름 앞에 tbcpu: (본 게임과 기록 안 섞임) */(()=>{const P='tbcpu:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};S.key=function(i){const a=[];for(let j=0;j<this.length;j++){const n=k.call(this,j);if(n&&n.startsWith(P))a.push(n.slice(P.length))}return a[i]??null};S.clear=function(){for(let j=this.length-1;j>=0;j--){const n=k.call(this,j);if(n&&n.startsWith(P))r.call(this,n)}}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Barlow+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&text=%EB%AC%BC%EB%A6%AC%EC%97%94%EC%A7%84%20%EC%A0%9C%ED%8C%900123456789&display=swap">
@@ -960,12 +960,14 @@ const splitUI = (() => { const KEY = 'tb_split', orig = new Map();
   const auFit = () => { const a = bestA(), b = SPL ? a : null; if (a !== ORA || (b != null && b !== bigA())) turn(() => setA(a, b)); };
   const auReset = () => turn(() => { vert = FLB = SMH = FLS = SMN = FLN = false; ['_v', '_vf', '_s', '_sf', '_n', '_nf'].forEach(k => { try { localStorage.removeItem(KEY + k); } catch (e) {} }); });
   const auKey = () => st.phi.toFixed(5) + '|' + balls[0].x.toFixed(4) + '|' + balls[0].y.toFixed(4) + NAT + SPL, auCan = () => !play && !st.edit && M && window.canShoot && canShoot() && !document.body.classList.contains('vsCpu');
-  const auSet = v => { AU.on = v; auSave(); if (v) { AU.done = auKey(); auFit(); } else auReset(); oriTxt(); };
-  const auLoop = () => { requestAnimationFrame(auLoop); if (!AU.on || !AU.live || drag || mDrag != null || !auCan()) return; const k = auKey(); if (k === AU.done) return; AU.done = k; auFit(); }; requestAnimationFrame(auLoop);
+  /* v1.64 내 차례가 끝나면(컴터 차례 시작·경기 끝) 다이를 처음 방향으로 한 번 되돌리고, 다시 내 차례가 될 때까지 자동 회전을 쉼 (hold). 자동 회전 버튼이 꺼져 있으면 ↻ 로 손수 돌린 방향을 그대로 둠 */
+  window.__oriHome = () => { if (AU.hold) return; AU.hold = true; if (AU.on && (vert || FLB || SMH || FLS || SMN || FLN)) auReset(); }; window.__oriMine = () => { AU.hold = false; AU.done = ''; };
+  const auSet = v => { AU.on = v; auSave(); if (v) { if (!AU.hold) { AU.done = auKey(); auFit(); } } else auReset(); oriTxt(); };
+  const auLoop = () => { requestAnimationFrame(auLoop); if (!AU.on || !AU.live || AU.hold || drag || mDrag != null || !auCan()) return; const k = auKey(); if (k === AU.done) return; AU.done = k; auFit(); }; requestAnimationFrame(auLoop);
   function autoBtn(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oriBtn au ' + cls; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="2.6" width="17.6" height="10.4" rx="1.6" stroke-width="2"/><circle cx="12" cy="7.8" r="1.9" fill="currentColor" stroke="none"/><path d="M12 12.2V17" stroke-width="1.8"/><path d="M12 17.4V22" stroke-width="3.6"/></svg>';
     b.onclick = e => { e.stopPropagation(); auSet(!AU.on); }; b.addEventListener('pointerdown', e => e.stopPropagation()); return b; }
   function liveBtn() { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'oriLiveBtn'; const t = () => { b.textContent = '🎱 다이 자동회전 ' + (AU.live ? '켜짐' : '꺼짐'); b.title = '조준을 바꿀 때마다 큐 손잡이 쪽(내가 서는 쪽)이 아래로 오게 다이를 저절로 돌림'; b.setAttribute('aria-pressed', AU.live); }; t(); b._t = t;
-    b.onclick = () => { AU.live = !AU.live; auSave(); t(); if (AU.live && AU.on) { AU.done = auKey(); auFit(); } }; return b; }
+    b.onclick = () => { AU.live = !AU.live; auSave(); t(); if (AU.live && AU.on && !AU.hold) { AU.done = auKey(); auFit(); } }; return b; }
   window.__oriLive = liveBtn; window.__oriDbg = () => ({ on: AU.on, live: AU.live, a: ORA, b: SPL ? bigA() : null, fit: (edge() + ORA) % 4 === 1 && (!SPL || (edge() + bigA()) % 4 === 1), ani: anis.length });
   setTimeout(() => (window.tbHintReset = window.tbHintReset || []).push(() => { AU.on = AU.live = true; AU.done = ''; auSave(); const e = document.getElementById('oriLiveBtn'); if (e) e._t(); oriTxt(); }), 0);
   function oriBtn(cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'oriBtn ' + cls; b.onclick = e => { e.stopPropagation(); const sv = (k, v) => { try { localStorage.setItem(KEY + k, v ? '1' : '0'); } catch (er) {} };   /* v3.70 누를 때마다 시계 방향 90° (가로 → 세로 → 가로 뒤집힘 → 세로 뒤집힘) */
@@ -4591,11 +4593,11 @@ async function start(resume) { const id = ++runId; if (window.__gateReset) __gat
 // 명대사: 컴터가 득점 실패한 뒤 사람 차례로 넘어갈 때 (섞은 주머니에서 하나씩, 다 쓰면 다시 섞음)
 let quoteBag = [];
 function nextQuote() { if (typeof QUOTES === 'undefined' || !QUOTES.length) return null; if (!quoteBag.length) { quoteBag = QUOTES.map((q, i) => i); for (let i = quoteBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [quoteBag[i], quoteBag[j]] = [quoteBag[j], quoteBag[i]]; } } return QUOTES[quoteBag.pop()]; }
-function humanTurn(first, afterCpuMiss) { gatePick(); gateShut(true); setMode2(); topUI(); tbElevApply();   /* 본게임 v4.44 컴터 샷(5°) 뒤에도 내 기울기로 */ if (first) resetAim(); if (window.setRefShot) setRefShot(G.chance === 2 ? G.ref : null);   /* v2.52 실패 뒤 같은 배치로 다시 칠 때(2회차)만 1회차 참조 삼각형 */
+function humanTurn(first, afterCpuMiss) { if (window.__oriMine) __oriMine(); gatePick(); gateShut(true); setMode2(); topUI(); tbElevApply();   /* 본게임 v4.44 컴터 샷(5°) 뒤에도 내 기울기로 */ if (first) resetAim(); if (window.setRefShot) setRefShot(G.chance === 2 ? G.ref : null);   /* v2.52 실패 뒤 같은 배치로 다시 칠 때(2회차)만 1회차 참조 삼각형 */
   if (afterCpuMiss) { const q = nextQuote(); if (q) { talk(q[0], '', q[1]); showBadge(`내 차례 · 수구 ${CUE_NM[G.cue]}`, 'ok', 1300); return; } }
   showBadge(G.chance === 2 ? '2회차 — 같은 배치 마지막 기회' : first ? `내 차례 · 수구 ${CUE_NM[G.cue]}` : '1회차', G.chance === 2 ? 'c2' : 'ok', 1300);
   if (Math.random() < (first ? 0.9 : 0.55)) setTimeout(() => talk(TALK.say('humanPre', { spice: G.level / 10 })), first ? 900 : 300); }
-async function cpuTurn() { const id = ++runId; gateShut(false); busyFlag = false; if (window.setRefShot) setRefShot(null); pTea = null; teaBox.hidden = true; setMode2(); topUI(); showBadge('🖥 컴터 차례', 'cpu', 1300);
+async function cpuTurn() { const id = ++runId; gateShut(false); busyFlag = false; if (window.setRefShot) setRefShot(null); pTea = null; teaBox.hidden = true; setMode2(); if (window.__oriHome) __oriHome(); topUI(); showBadge('🖥 컴터 차례', 'cpu', 1300);
   const t0 = performance.now(), want = CPU.THINK_MS[0] + Math.random() * (CPU.THINK_MS[1] - CPU.THINK_MS[0]);
   setTimeout(() => { if (id === runId) talk(TALK.say('cpuPre')); }, 500);
   $('verdict').textContent = '🖥 컴터 생각 중…'; $('verdict').className = 'chip';
@@ -4668,7 +4670,7 @@ window.onShotEnd = async res => { if (!G || G.winner) return; const id = runId; 
 
 // ---------- 경기 끝: 요약 ----------
 const endBox = document.createElement('div'); endBox.className = 'vsBox'; endBox.hidden = true; endBox.setAttribute('role', 'dialog'); endBox.setAttribute('aria-modal', 'true'); endBox.dataset.base = '1';   /* v2.85 뒤로가기로 닫지 않음(→ 그만할까요?) */ document.body.appendChild(endBox);
-function finish() { gateShut(false); busyFlag = true; setMode2(); if (window.setRefShot) setRefShot(null); const g = G, won = g.winner === 'h', lv = g.level, mins = Math.max(1, Math.round((Date.now() - g.t0) / 60000));
+function finish() { gateShut(false); busyFlag = true; setMode2(); if (window.__oriHome) __oriHome(); if (window.setRefShot) setRefShot(null); const g = G, won = g.winner === 'h', lv = g.level, mins = Math.max(1, Math.round((Date.now() - g.t0) / 60000));
   /* v3.96 노템승리: 이번 경기에서 다방커피 쿠폰(결명자차·둥굴레차)을 한 번도 안 쓰고 이김 → 통산 승·패와 따로 셈 */
   const ntWin = won && !(g.teaUsed > 0); if (ntWin) P.nt = (P.nt || 0) + 1;
   if (won) { P.wins++; } else P.losses++; P.level = FIX_LV;
